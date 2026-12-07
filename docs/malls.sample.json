@@ -1,0 +1,2156 @@
+{
+ "generatedAt": "2026-12-07T04:30:00.000Z",
+ "today": "2026-12-06",
+ "malls": [
+  {
+   "mall": "Arrowhead",
+   "season": 2026,
+   "status": "Booked",
+   "costNum": 7300,
+   "costPerDay": 235.48,
+   "costPerDayEstimate": true,
+   "days": [
+    {
+     "date": "2026-11-27",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 2,
+       "cpo": 575,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Casey Lane",
+       "orders": 2,
+       "cpo": 459,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1034,
+     "orders": 4,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-11-28",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1051,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Casey Lane",
+       "orders": 3,
+       "cpo": 655,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1706,
+     "orders": 7,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2026-11-29",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1286,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Casey Lane",
+       "orders": 4,
+       "cpo": 935,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2221,
+     "orders": 9,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2026-11-30",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 687,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 687,
+     "orders": 3,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-01",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1062,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1062,
+     "orders": 4,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-02",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 2,
+       "cpo": 526,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 526,
+     "orders": 2,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-03",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 791,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 791,
+     "orders": 3,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-04",
+     "weekday": "Friday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1323,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1323,
+     "orders": 5,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2026-12-05",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2026-12-06",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1183,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Casey Lane",
+       "orders": 2,
+       "cpo": 596,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1779,
+     "orders": 7,
+     "busy": 4,
+     "complete": true
+    }
+   ],
+   "totals": {
+    "cpo": 11129,
+    "orders": 44,
+    "daysFiled": 9,
+    "daysIncomplete": 1,
+    "cpoPerShift": 1236.56,
+    "ordersPerDay": 4.89
+   },
+   "byWeekday": {
+    "Monday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 687
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Tuesday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1062
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Wednesday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 526
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Thursday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 791
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Friday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1323
+     },
+     "two": {
+      "days": 1,
+      "cpoPerDay": 1034
+     }
+    },
+    "Saturday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 1,
+      "cpoPerDay": 1706
+     }
+    },
+    "Sunday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 2,
+      "cpoPerDay": 2000
+     }
+    }
+   },
+   "lastSeasonVc": null,
+   "notes": [
+    {
+     "date": "2026-12-04",
+     "rep": "Avery Stone",
+     "text": "Slow until the lunch rush"
+    },
+    {
+     "date": "2026-11-28",
+     "rep": "Casey Lane",
+     "text": "Great foot traffic near the entrance"
+    },
+    {
+     "date": "2026-11-27",
+     "rep": "Casey Lane",
+     "text": "Slow until the lunch rush"
+    }
+   ]
+  },
+  {
+   "mall": "Chandler Fashion Center",
+   "season": 2026,
+   "status": "Booked",
+   "costNum": 7400,
+   "costPerDay": 246.67,
+   "costPerDayEstimate": true,
+   "days": [
+    {
+     "date": "2026-11-27",
+     "weekday": "Friday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1411,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1411,
+     "orders": 5,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2026-11-28",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 4,
+       "cpo": 1072,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Finley Cruz",
+       "orders": 4,
+       "cpo": 911,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1983,
+     "orders": 8,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2026-11-29",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 2,
+       "cpo": 541,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Finley Cruz",
+       "orders": 3,
+       "cpo": 882,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1423,
+     "orders": 5,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2026-11-30",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 7,
+       "cpo": 1717,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1717,
+     "orders": 7,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-01",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 774,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 774,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2026-12-02",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 6,
+       "cpo": 1511,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1511,
+     "orders": 6,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2026-12-03",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 6,
+       "cpo": 1589,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1589,
+     "orders": 6,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2026-12-04",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 4,
+       "cpo": 944,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Finley Cruz",
+       "orders": 3,
+       "cpo": 871,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1815,
+     "orders": 7,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2026-12-05",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1249,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Finley Cruz",
+       "orders": 2,
+       "cpo": 585,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1834,
+     "orders": 7,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2026-12-06",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1414,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Finley Cruz",
+       "orders": 3,
+       "cpo": 763,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2177,
+     "orders": 8,
+     "busy": 4,
+     "complete": true
+    }
+   ],
+   "totals": {
+    "cpo": 16234,
+    "orders": 62,
+    "daysFiled": 10,
+    "daysIncomplete": 0,
+    "cpoPerShift": 1623.4,
+    "ordersPerDay": 6.2
+   },
+   "byWeekday": {
+    "Monday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1717
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Tuesday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 774
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Wednesday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1511
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Thursday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1589
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Friday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 1411
+     },
+     "two": {
+      "days": 1,
+      "cpoPerDay": 1815
+     }
+    },
+    "Saturday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 2,
+      "cpoPerDay": 1908.5
+     }
+    },
+    "Sunday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 2,
+      "cpoPerDay": 1800
+     }
+    }
+   },
+   "lastSeasonVc": null,
+   "notes": [
+    {
+     "date": "2026-12-06",
+     "rep": "Drew Hollis",
+     "text": "Great foot traffic near the entrance"
+    },
+    {
+     "date": "2026-12-04",
+     "rep": "Drew Hollis",
+     "text": "Slow until the lunch rush"
+    },
+    {
+     "date": "2026-12-04",
+     "rep": "Finley Cruz",
+     "text": "Steady after 5pm"
+    },
+    {
+     "date": "2026-11-29",
+     "rep": "Drew Hollis",
+     "text": "Steady after 5pm"
+    },
+    {
+     "date": "2026-11-29",
+     "rep": "Finley Cruz",
+     "text": "Great foot traffic near the entrance"
+    }
+   ]
+  },
+  {
+   "mall": "Arrowhead",
+   "season": 2025,
+   "status": "Booked",
+   "costNum": 7200,
+   "costPerDay": 240,
+   "costPerDayEstimate": false,
+   "days": [
+    {
+     "date": "2025-11-28",
+     "weekday": "Friday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-11-29",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 2,
+       "cpo": 600,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 4,
+       "cpo": 1059,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1659,
+     "orders": 6,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-11-30",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-01",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 787,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 787,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-02",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 871,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 871,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-03",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1281,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1281,
+     "orders": 5,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-04",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-05",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 2,
+       "cpo": 470,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 2,
+       "cpo": 522,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 992,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-06",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1163,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 3,
+       "cpo": 777,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1940,
+     "orders": 7,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-07",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 712,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 3,
+       "cpo": 764,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1476,
+     "orders": 6,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-08",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 928,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 928,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-09",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1227,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1227,
+     "orders": 5,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-10",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1070,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1070,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-11",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 978,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 978,
+     "orders": 4,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-12",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-13",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1113,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 5,
+       "cpo": 1262,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2375,
+     "orders": 9,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-14",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 922,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 922,
+     "orders": 4,
+     "busy": 3,
+     "complete": false
+    },
+    {
+     "date": "2025-12-15",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-16",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-17",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 698,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 698,
+     "orders": 3,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-18",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1005,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1005,
+     "orders": 4,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-19",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 3,
+       "cpo": 777,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 2,
+       "cpo": 556,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1333,
+     "orders": 5,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-20",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-21",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 5,
+       "cpo": 1181,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Blake Rivers",
+       "orders": 2,
+       "cpo": 647,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1828,
+     "orders": 7,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-22",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 4,
+       "cpo": 1142,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1142,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-23",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Avery Stone",
+       "orders": 2,
+       "cpo": 549,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 549,
+     "orders": 2,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-24",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-26",
+     "weekday": "Friday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-27",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-28",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    }
+   ],
+   "totals": {
+    "cpo": 23061,
+    "orders": 89,
+    "daysFiled": 19,
+    "daysIncomplete": 12,
+    "cpoPerShift": 1229.94,
+    "ordersPerDay": 4.72
+   },
+   "byWeekday": {
+    "Monday": {
+     "one": {
+      "days": 3,
+      "cpoPerDay": 952.33
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Tuesday": {
+     "one": {
+      "days": 3,
+      "cpoPerDay": 882.33
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Wednesday": {
+     "one": {
+      "days": 3,
+      "cpoPerDay": 1016.33
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Thursday": {
+     "one": {
+      "days": 2,
+      "cpoPerDay": 991.5
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Friday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 2,
+      "cpoPerDay": 1162.5
+     }
+    },
+    "Saturday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 3,
+      "cpoPerDay": 1991.33
+     }
+    },
+    "Sunday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 2,
+      "cpoPerDay": 1652
+     }
+    }
+   },
+   "lastSeasonVc": {
+    "booth": 24000,
+    "orders": 80
+   },
+   "notes": [
+    {
+     "date": "2025-12-21",
+     "rep": "Avery Stone",
+     "text": "Slow until the lunch rush"
+    },
+    {
+     "date": "2025-12-19",
+     "rep": "Blake Rivers",
+     "text": "Slow until the lunch rush"
+    },
+    {
+     "date": "2025-12-14",
+     "rep": "Avery Stone",
+     "text": "Great foot traffic near the entrance"
+    },
+    {
+     "date": "2025-12-07",
+     "rep": "Avery Stone",
+     "text": "Slow until the lunch rush"
+    },
+    {
+     "date": "2025-12-06",
+     "rep": "Blake Rivers",
+     "text": "Steady after 5pm"
+    },
+    {
+     "date": "2025-12-05",
+     "rep": "Blake Rivers",
+     "text": "Slow until the lunch rush"
+    }
+   ]
+  },
+  {
+   "mall": "Chandler Fashion Center",
+   "season": 2025,
+   "status": "Booked",
+   "costNum": 7000,
+   "costPerDay": 233.33,
+   "costPerDayEstimate": false,
+   "days": [
+    {
+     "date": "2025-11-28",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 2,
+       "cpo": 436,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 4,
+       "cpo": 1027,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1463,
+     "orders": 6,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-11-29",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 4,
+       "cpo": 945,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 945,
+     "orders": 4,
+     "busy": 3,
+     "complete": false
+    },
+    {
+     "date": "2025-11-30",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 6,
+       "cpo": 1470,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 3,
+       "cpo": 691,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2161,
+     "orders": 9,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-01",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 4,
+       "cpo": 1079,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1079,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-02",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 2,
+       "cpo": 555,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 555,
+     "orders": 2,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-03",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 6,
+       "cpo": 1566,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1566,
+     "orders": 6,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-04",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-05",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 799,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 3,
+       "cpo": 684,
+       "split": true,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1483,
+     "orders": 6,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-06",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1267,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 4,
+       "cpo": 1018,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2285,
+     "orders": 9,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-07",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 869,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 869,
+     "orders": 3,
+     "busy": 4,
+     "complete": false
+    },
+    {
+     "date": "2025-12-08",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 778,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 778,
+     "orders": 3,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-09",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-10",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1249,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1249,
+     "orders": 5,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-11",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-12",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-13",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1224,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 3,
+       "cpo": 754,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1978,
+     "orders": 8,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-14",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1420,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 3,
+       "cpo": 652,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2072,
+     "orders": 8,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-15",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [],
+     "cpo": 0,
+     "orders": 0,
+     "busy": null,
+     "complete": false
+    },
+    {
+     "date": "2025-12-16",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 783,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 783,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-17",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1239,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1239,
+     "orders": 5,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-18",
+     "weekday": "Thursday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 691,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 691,
+     "orders": 3,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-19",
+     "weekday": "Friday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 878,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 1,
+       "cpo": 375,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1253,
+     "orders": 4,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-20",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 746,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 6,
+       "cpo": 1449,
+       "split": true,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2195,
+     "orders": 9,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-21",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1196,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 5,
+       "cpo": 1364,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2560,
+     "orders": 10,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-22",
+     "weekday": "Monday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 6,
+       "cpo": 1549,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 1549,
+     "orders": 6,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-23",
+     "weekday": "Tuesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 688,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 688,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-24",
+     "weekday": "Wednesday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 3,
+       "cpo": 838,
+       "split": false,
+       "busy": 3,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 838,
+     "orders": 3,
+     "busy": 3,
+     "complete": true
+    },
+    {
+     "date": "2025-12-26",
+     "weekday": "Friday",
+     "staffed": 1,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 2,
+       "cpo": 583,
+       "split": false,
+       "busy": 2,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 583,
+     "orders": 2,
+     "busy": 2,
+     "complete": true
+    },
+    {
+     "date": "2025-12-27",
+     "weekday": "Saturday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 4,
+       "cpo": 1012,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 4,
+       "cpo": 1165,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2177,
+     "orders": 8,
+     "busy": 4,
+     "complete": true
+    },
+    {
+     "date": "2025-12-28",
+     "weekday": "Sunday",
+     "staffed": 2,
+     "reps": [
+      {
+       "name": "Drew Hollis",
+       "orders": 5,
+       "cpo": 1238,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      },
+      {
+       "name": "Emery Park",
+       "orders": 6,
+       "cpo": 1508,
+       "split": true,
+       "busy": 4,
+       "pastCpo": null,
+       "pastOrders": null
+      }
+     ],
+     "cpo": 2746,
+     "orders": 11,
+     "busy": 4,
+     "complete": true
+    }
+   ],
+   "totals": {
+    "cpo": 35785,
+    "orders": 140,
+    "daysFiled": 25,
+    "daysIncomplete": 7,
+    "cpoPerShift": 1477,
+    "ordersPerDay": 5.78
+   },
+   "byWeekday": {
+    "Monday": {
+     "one": {
+      "days": 3,
+      "cpoPerDay": 1135.33
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Tuesday": {
+     "one": {
+      "days": 3,
+      "cpoPerDay": 675.33
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Wednesday": {
+     "one": {
+      "days": 4,
+      "cpoPerDay": 1223
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Thursday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 691
+     },
+     "two": {
+      "days": 0,
+      "cpoPerDay": null
+     }
+    },
+    "Friday": {
+     "one": {
+      "days": 1,
+      "cpoPerDay": 583
+     },
+     "two": {
+      "days": 3,
+      "cpoPerDay": 1399.67
+     }
+    },
+    "Saturday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 4,
+      "cpoPerDay": 2158.75
+     }
+    },
+    "Sunday": {
+     "one": {
+      "days": 0,
+      "cpoPerDay": null
+     },
+     "two": {
+      "days": 4,
+      "cpoPerDay": 2384.75
+     }
+    }
+   },
+   "lastSeasonVc": {
+    "booth": 31000,
+    "orders": 90
+   },
+   "notes": [
+    {
+     "date": "2025-12-24",
+     "rep": "Drew Hollis",
+     "text": "Great foot traffic near the entrance"
+    },
+    {
+     "date": "2025-12-23",
+     "rep": "Drew Hollis",
+     "text": "Steady after 5pm"
+    },
+    {
+     "date": "2025-12-21",
+     "rep": "Emery Park",
+     "text": "Great foot traffic near the entrance"
+    },
+    {
+     "date": "2025-12-06",
+     "rep": "Emery Park",
+     "text": "Moved closer to the food court today"
+    }
+   ]
+  }
+ ],
+ "unplaced": [
+  {
+   "event": "Westfield mall",
+   "date": "2026-12-02",
+   "rep": "Finley Cruz",
+   "why": "not on the Kiosk tab"
+  }
+ ],
+ "_comment": "A made-up mall review for previewing the Malls tab (names and numbers are invented). The real file, malls.json, is written every night by rsd-event-analyzer malls.js."
+}
