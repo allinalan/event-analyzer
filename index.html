@@ -3493,14 +3493,15 @@ async function renderMalls(){
     <div class="chart-legend" id="mlLegend" style="margin-top:8px;"></div>
   </div>`;
 
-  const weekRows = ML_WEEK.map(w => {
+  const allRow = cur.byStaffing ? `<tr><td class="cat">All days</td><td>${mlWeekCell(cur.byStaffing.one, '1 person')}${mlWeekCell(cur.byStaffing.two, '2 people')}</td>${prev ? `<td>${prev.byStaffing ? mlWeekCell(prev.byStaffing.one, '1 person') + mlWeekCell(prev.byStaffing.two, '2 people') : '—'}</td>` : ''}</tr>` : '';
+  const weekRows = allRow + ML_WEEK.map(w => {
     const c = (cur.byWeekday || {})[w] || {}, p = prev ? (prev.byWeekday || {})[w] || {} : null;
     return `<tr><td class="cat">${w}</td><td>${mlWeekCell(c.one, '1 person')}${mlWeekCell(c.two, '2 people')}</td>${prev ? `<td>${mlWeekCell(p.one, '1 person')}${mlWeekCell(p.two, '2 people')}</td>` : ''}</tr>`;
   }).join('');
   const weekday = `<div class="panel">
     <div class="phead"><div><div class="ptit2">By day of the week <span class="ptit2-sub">— CPO a mall day with one person and with two</span></div></div></div>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>${mlSeason(cur.season)}</th>${prev ? `<th>${mlSeason(prev.season)}</th>` : ''}</tr></thead><tbody>${weekRows}</tbody></table></div>
-    <p class="ml-empty" style="margin-top:12px;font-size:13px;">Complete days only. A day two people share counts once both have filed.</p>
+    <p class="ml-empty" style="margin-top:12px;font-size:13px;">Complete days only. A day two people share counts once both have filed. A day more reps filed than the Kiosk tab had is left out (see “check” below).</p>
   </div>`;
 
   const cols = prev ? [cur, prev] : [cur];
@@ -3522,7 +3523,7 @@ async function renderMalls(){
 
   const dayRows = cur.days.slice().reverse().map(d => `<tr>
     <td class="cat" style="white-space:nowrap;">${mlDay(d.date)}</td>
-    <td>${d.reps.length ? escapeHtml(d.reps.map(r => r.name).join(' / ')) : '<span class="mut">nobody yet</span>'}${d.complete ? '' : '<span class="ml-tag">waiting</span>'}</td>
+    <td>${d.reps.length ? escapeHtml(d.reps.map(r => r.name).join(' / ')) : '<span class="mut">nobody yet</span>'}${d.complete ? '' : '<span class="ml-tag">waiting</span>'}${d.overfiled ? '<span class="ml-tag" title="More reps filed than the Kiosk tab had: one rep under two spellings, or the board missed someone">check</span>' : ''}</td>
     <td class="r">${d.reps.length ? mlMoney(d.cpo) : '—'}</td>
     <td class="r">${d.reps.length ? fmtN(d.orders) : '—'}</td>
     <td>${d.busy ? ML_BUSY[d.busy] : '<span class="mut">—</span>'}</td></tr>`).join('');
@@ -3537,6 +3538,7 @@ async function renderMalls(){
   </div>`;
 
   body.innerHTML = controls + kpis + trend + weekday + seasonsPanel + days + notes + mlUnplaced(data.unplaced);
+  ML.cur = cur; ML.prev = prev;
   drawMallTrend(cur, prev);
   fixTableOverflow();
 }
@@ -6354,10 +6356,19 @@ function init(){
     else if (b.dataset.mlMetric) { ML.metric = b.dataset.mlMetric; renderMalls(); }
     else if (b.hasAttribute('data-ml-retry')) renderMalls();
   });
-  let mlResize = null;
+  // Only the chart is redrawn, and only when its width really changed (iPhone Safari fires resize while its address
+  // bar slides during a scroll).
+  let mlResize = null, mlWidth = 0;
   window.addEventListener('resize', () => {
     clearTimeout(mlResize);
-    mlResize = setTimeout(() => { const a = document.querySelector('.tab.active'); if (a && a.dataset.page === 'malls') renderMalls(); }, 150);
+    mlResize = setTimeout(() => {
+      const a = document.querySelector('.tab.active'), el = document.getElementById('mlChart');
+      if (!a || a.dataset.page !== 'malls' || !el || !ML.cur) return;
+      const w = Math.round(el.clientWidth);
+      if (w === mlWidth) return;
+      mlWidth = w;
+      drawMallTrend(ML.cur, ML.prev);
+    }, 150);
   });
   // Paper shows the section on screen with every folded part open, then they close again.
   let lyPrintClosed = [];

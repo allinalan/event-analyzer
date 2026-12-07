@@ -37,7 +37,8 @@
      "cpo": 1034,
      "orders": 4,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-28",
@@ -66,7 +67,8 @@
      "cpo": 1706,
      "orders": 7,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-29",
@@ -95,7 +97,8 @@
      "cpo": 2221,
      "orders": 9,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-30",
@@ -115,7 +118,8 @@
      "cpo": 687,
      "orders": 3,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-01",
@@ -135,7 +139,8 @@
      "cpo": 1062,
      "orders": 4,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-02",
@@ -155,7 +160,8 @@
      "cpo": 526,
      "orders": 2,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-03",
@@ -175,7 +181,8 @@
      "cpo": 791,
      "orders": 3,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-04",
@@ -195,7 +202,8 @@
      "cpo": 1323,
      "orders": 5,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-05",
@@ -205,7 +213,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2026-12-06",
@@ -234,7 +243,8 @@
      "cpo": 1779,
      "orders": 7,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     }
    ],
    "totals": {
@@ -242,6 +252,7 @@
     "orders": 44,
     "daysFiled": 9,
     "daysIncomplete": 1,
+    "daysOverfiled": 0,
     "cpoPerShift": 1236.56,
     "ordersPerDay": 4.89
    },
@@ -317,6 +328,16 @@
      }
     }
    },
+   "byStaffing": {
+    "one": {
+     "days": 5,
+     "cpoPerDay": 877.8
+    },
+    "two": {
+     "days": 4,
+     "cpoPerDay": 1685
+    }
+   },
    "lastSeasonVc": null,
    "notes": [
     {
@@ -362,7 +383,8 @@
      "cpo": 1411,
      "orders": 5,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-28",
@@ -391,7 +413,8 @@
      "cpo": 1983,
      "orders": 8,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-29",
@@ -420,7 +443,8 @@
      "cpo": 1423,
      "orders": 5,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-11-30",
@@ -440,7 +464,8 @@
      "cpo": 1717,
      "orders": 7,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-01",
@@ -460,7 +485,8 @@
      "cpo": 774,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-02",
@@ -480,7 +506,8 @@
      "cpo": 1511,
      "orders": 6,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-03",
@@ -500,7 +527,8 @@
      "cpo": 1589,
      "orders": 6,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-04",
@@ -529,7 +557,8 @@
      "cpo": 1815,
      "orders": 7,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-05",
@@ -558,7 +587,8 @@
      "cpo": 1834,
      "orders": 7,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2026-12-06",
@@ -587,7 +617,8 @@
      "cpo": 2177,
      "orders": 8,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     }
    ],
    "totals": {
@@ -595,6 +626,7 @@
     "orders": 62,
     "daysFiled": 10,
     "daysIncomplete": 0,
+    "daysOverfiled": 0,
     "cpoPerShift": 1623.4,
     "ordersPerDay": 6.2
    },
@@ -670,6 +702,16 @@
      }
     }
    },
+   "byStaffing": {
+    "one": {
+     "days": 5,
+     "cpoPerDay": 1400.4
+    },
+    "two": {
+     "days": 5,
+     "cpoPerDay": 1846.4
+    }
+   },
    "lastSeasonVc": null,
    "notes": [
     {
@@ -715,7 +757,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-11-29",
@@ -744,7 +787,8 @@
      "cpo": 1659,
      "orders": 6,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-11-30",
@@ -754,7 +798,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-01",
@@ -774,7 +819,8 @@
      "cpo": 787,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-02",
@@ -794,7 +840,8 @@
      "cpo": 871,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-03",
@@ -814,7 +861,8 @@
      "cpo": 1281,
      "orders": 5,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-04",
@@ -824,7 +872,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-05",
@@ -853,7 +902,8 @@
      "cpo": 992,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-06",
@@ -882,7 +932,8 @@
      "cpo": 1940,
      "orders": 7,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-07",
@@ -911,7 +962,8 @@
      "cpo": 1476,
      "orders": 6,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-08",
@@ -931,7 +983,8 @@
      "cpo": 928,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-09",
@@ -951,7 +1004,8 @@
      "cpo": 1227,
      "orders": 5,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-10",
@@ -971,7 +1025,8 @@
      "cpo": 1070,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-11",
@@ -991,7 +1046,8 @@
      "cpo": 978,
      "orders": 4,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-12",
@@ -1001,7 +1057,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-13",
@@ -1030,7 +1087,8 @@
      "cpo": 2375,
      "orders": 9,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-14",
@@ -1050,7 +1108,8 @@
      "cpo": 922,
      "orders": 4,
      "busy": 3,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-15",
@@ -1060,7 +1119,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-16",
@@ -1070,7 +1130,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-17",
@@ -1090,7 +1151,8 @@
      "cpo": 698,
      "orders": 3,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-18",
@@ -1110,7 +1172,8 @@
      "cpo": 1005,
      "orders": 4,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-19",
@@ -1139,7 +1202,8 @@
      "cpo": 1333,
      "orders": 5,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-20",
@@ -1149,7 +1213,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-21",
@@ -1178,7 +1243,8 @@
      "cpo": 1828,
      "orders": 7,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-22",
@@ -1198,7 +1264,8 @@
      "cpo": 1142,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-23",
@@ -1218,7 +1285,8 @@
      "cpo": 549,
      "orders": 2,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-24",
@@ -1228,7 +1296,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-26",
@@ -1238,7 +1307,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-27",
@@ -1248,7 +1318,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-28",
@@ -1258,7 +1329,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     }
    ],
    "totals": {
@@ -1266,6 +1338,7 @@
     "orders": 89,
     "daysFiled": 19,
     "daysIncomplete": 12,
+    "daysOverfiled": 0,
     "cpoPerShift": 1229.94,
     "ordersPerDay": 4.72
    },
@@ -1341,6 +1414,16 @@
      }
     }
    },
+   "byStaffing": {
+    "one": {
+     "days": 11,
+     "cpoPerDay": 957.82
+    },
+    "two": {
+     "days": 7,
+     "cpoPerDay": 1657.57
+    }
+   },
    "lastSeasonVc": {
     "booth": 24000,
     "orders": 80
@@ -1413,7 +1496,8 @@
      "cpo": 1463,
      "orders": 6,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-11-29",
@@ -1433,7 +1517,8 @@
      "cpo": 945,
      "orders": 4,
      "busy": 3,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-11-30",
@@ -1462,7 +1547,8 @@
      "cpo": 2161,
      "orders": 9,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-01",
@@ -1482,7 +1568,8 @@
      "cpo": 1079,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-02",
@@ -1502,7 +1589,8 @@
      "cpo": 555,
      "orders": 2,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-03",
@@ -1522,7 +1610,8 @@
      "cpo": 1566,
      "orders": 6,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-04",
@@ -1532,7 +1621,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-05",
@@ -1561,7 +1651,8 @@
      "cpo": 1483,
      "orders": 6,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-06",
@@ -1590,7 +1681,8 @@
      "cpo": 2285,
      "orders": 9,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-07",
@@ -1610,7 +1702,8 @@
      "cpo": 869,
      "orders": 3,
      "busy": 4,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-08",
@@ -1630,7 +1723,8 @@
      "cpo": 778,
      "orders": 3,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-09",
@@ -1640,7 +1734,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-10",
@@ -1660,7 +1755,8 @@
      "cpo": 1249,
      "orders": 5,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-11",
@@ -1670,7 +1766,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-12",
@@ -1680,7 +1777,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-13",
@@ -1709,7 +1807,8 @@
      "cpo": 1978,
      "orders": 8,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-14",
@@ -1738,7 +1837,8 @@
      "cpo": 2072,
      "orders": 8,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-15",
@@ -1748,7 +1848,8 @@
      "cpo": 0,
      "orders": 0,
      "busy": null,
-     "complete": false
+     "complete": false,
+     "overfiled": false
     },
     {
      "date": "2025-12-16",
@@ -1768,7 +1869,8 @@
      "cpo": 783,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-17",
@@ -1788,7 +1890,8 @@
      "cpo": 1239,
      "orders": 5,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-18",
@@ -1808,7 +1911,8 @@
      "cpo": 691,
      "orders": 3,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-19",
@@ -1837,7 +1941,8 @@
      "cpo": 1253,
      "orders": 4,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-20",
@@ -1866,7 +1971,8 @@
      "cpo": 2195,
      "orders": 9,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-21",
@@ -1895,7 +2001,8 @@
      "cpo": 2560,
      "orders": 10,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-22",
@@ -1915,7 +2022,8 @@
      "cpo": 1549,
      "orders": 6,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-23",
@@ -1935,7 +2043,8 @@
      "cpo": 688,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-24",
@@ -1955,7 +2064,8 @@
      "cpo": 838,
      "orders": 3,
      "busy": 3,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-26",
@@ -1975,7 +2085,8 @@
      "cpo": 583,
      "orders": 2,
      "busy": 2,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-27",
@@ -2004,7 +2115,8 @@
      "cpo": 2177,
      "orders": 8,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     },
     {
      "date": "2025-12-28",
@@ -2033,7 +2145,8 @@
      "cpo": 2746,
      "orders": 11,
      "busy": 4,
-     "complete": true
+     "complete": true,
+     "overfiled": false
     }
    ],
    "totals": {
@@ -2041,6 +2154,7 @@
     "orders": 140,
     "daysFiled": 25,
     "daysIncomplete": 7,
+    "daysOverfiled": 0,
     "cpoPerShift": 1477,
     "ordersPerDay": 5.78
    },
@@ -2114,6 +2228,16 @@
       "days": 4,
       "cpoPerDay": 2384.75
      }
+    }
+   },
+   "byStaffing": {
+    "one": {
+     "days": 12,
+     "cpoPerDay": 966.5
+    },
+    "two": {
+     "days": 11,
+     "cpoPerDay": 2033.91
     }
    },
    "lastSeasonVc": {
