@@ -892,9 +892,9 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
   font-size:12px;color:var(--mut);
   font-variant-numeric:tabular-nums;
 }
+.camp-card .cc-meta{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
 .camp-card .cc-live{
-  position:absolute;top:16px;right:18px;
-  font-size:12px;font-weight:600;
+  font-size:12px;font-weight:600;white-space:nowrap;
   color:var(--ember);
   display:inline-flex;align-items:center;gap:5px;
 }
@@ -4392,8 +4392,7 @@ function renderCampaign(){
     const pct = compRow && compRow.t.cpo ? (primRow.t.cpo - compRow.t.cpo)/compRow.t.cpo : null;
 
     cards += `<button class="camp-card ${STATE.currentCampaign===camp.id?'active':''}" data-camp="${camp.id}">
-      ${inProgress ? `<span class="cc-live">In progress</span>` : ''}
-      <span class="cc-name">${camp.name} <span class="cc-span">${camp.span}</span></span>
+      <span class="cc-name"><span>${camp.name}</span><span class="cc-meta"><span class="cc-span">${camp.span}</span>${inProgress ? `<span class="cc-live">In progress</span>` : ''}</span></span>
       ${notStarted
         ? `<span class="cc-val" style="color:var(--faded);font-size:19px;">Not started</span>
            <span class="cc-sub">${primary} · begins in ${MONTH_LONG[camp.months[0]]}</span>
