@@ -1851,6 +1851,7 @@ const STATE = {
   editedEventKeys: new Set(), // tracks which events have been manually re-ranked
   territories: null,          // territory definitions from data.json (null = DEFAULT_TERRITORIES)
   series: null,               // series definitions from data.json (null = DEFAULT_SERIES)
+  famMap: null,               // event-name family lookup, built on first use (see eventFamily)
   srMetric: 'cpo',            // Layers → series grid: which number each show × year cell shows
   lyTab: 'summary',           // Layers section on screen: summary | changed | shift | mix | top | terr | series
   lyTerr: null,               // Layers → territory section: which territory (id) once there is more than one
@@ -2287,14 +2288,111 @@ function totalsFor(events){
 // is only on the 2024 books as a no-show. Pass `nearMonth` to ask about one
 // running's slot in the year rather than the show as a whole.
 function priorRunning(eventNorm, beforeYear, nearMonth){
+  const fam = eventFamily(eventNorm);
   let past = STATE.events.filter(e =>
-    e.eventNorm === eventNorm && e.year < beforeYear && !didNotRun(e));
+    eventFamily(e.eventNorm) === fam && e.year < beforeYear && !didNotRun(e));
   if (nearMonth != null) past = past.filter(e => Math.abs(e.month - nearMonth) <= MONTH_DRIFT);
   if (!past.length) return null;
   const year = Math.max(...past.map(e => e.year));
   const months = [...new Set(past.filter(e => e.year === year).map(e => e.month))].sort((a, b) => a - b);
   return { year, months };
 }
+
+// The newest season before `beforeYear` in which the show was on the books but
+// never ran ($0 and no orders). Not evidence it was worked; it is said beside a
+// "new" row so a show that was booked once and fell through is not a surprise.
+function priorBooking(eventNorm, beforeYear){
+  const fam = eventFamily(eventNorm);
+  const past = STATE.events.filter(e => eventFamily(e.eventNorm) === fam && e.year < beforeYear);
+  return past.length ? Math.max(...past.map(e => e.year)) : null;
+}
+
+// ---- Event families: one show, however the sheet spells it from row to row.
+// The sheet writes the date into the name ("Queen Creek Family Market 1/24",
+// "11/14 Queen Creek Family Market", "Queen Creek Family Market-April"), so an
+// exact-name match saw every market day as a different, brand-new show.
+//
+// Two steps, the second deliberately narrow:
+//   1. familyCanon drops what changes between runnings of one show: dates,
+//      month names, years, ordinals, the season word (Willcox Spring/Fall are one
+//      show; month pairing in matchEventsByName still tells the runnings apart),
+//      "Arizona"/"AZ", punctuation, word order, plurals, and Expo vs Show.
+//   2. A name that is the whole of a longer name, and at least half of it, is the
+//      same show renamed: "Founder's Day" became "Founder's Day Queen Creek",
+//      "Italian Heritage Festival of Phoenix" became "... of Arizona". Only when
+//      the two names never ran in the same season, ran within MONTH_DRIFT of each
+//      other in the year, and that longer name is the sole candidate: "Women's Health & Beauty Expo" sits
+//      inside both its Tucson and its Scottsdale names, and those are two shows.
+//   Names that merely share most words are never merged: that is how a show in
+//   another city looks (Crossroads Gun Show Mesa vs Phoenix, Maricopa vs Mohave
+//   County Home & Garden), and a different city is a different event.
+const FAMILY_STOP = new Set(['of', 'the', 'and', 'a', 'an', 'at', 'in', 'on', 'annual', 'az', 'arizona', 'event', 'events']);
+const FAMILY_MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec';
+function familyTokens(norm){
+  const s = String(norm || '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/['’]/g, '')
+    .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ')          // 1/24, 11/14/25
+    .replace(/\b(19|20)\d{2}\b/g, ' ')                          // 2025
+    .replace(new RegExp(`\\b(${FAMILY_MONTHS})\\b`, 'g'), ' ')
+    .replace(/\b(spring|summer|fall|autumn|winter)\b/g, ' ')
+    .replace(/\b\d+(st|nd|rd|th)\b/g, ' ')                      // 45th annual
+    .replace(/[^a-z0-9]+/g, ' ');
+  const out = new Set();
+  for (let t of s.split(' ')) {
+    if (!t || FAMILY_STOP.has(t)) continue;
+    if (t.length > 4 && t.endsWith('s') && !t.endsWith('ss')) t = t.slice(0, -1);   // shows -> show
+    if (t === 'expo') t = 'show';                               // the sheet calls one show both
+    out.add(t);
+  }
+  return [...out].sort();
+}
+const familyCanon = norm => familyTokens(norm).join(' ');
+
+function buildFamilyMap(events){
+  const keys = new Set(), years = new Map(), months = new Map();
+  for (const e of events) {
+    const k = familyCanon(e.eventNorm);
+    if (!k) continue;
+    keys.add(k);
+    (years.get(k) || years.set(k, new Set()).get(k)).add(e.year);
+    (months.get(k) || months.set(k, new Set()).get(k)).add(e.month);
+  }
+  // A renamed show replaces its old name: the two never run in one season, and they
+  // run at about the same time of year. Prescott's Summer and Mother's Day Fine Art
+  // & Wine festivals share most of a name but both run every year: two shows.
+  const renameOf = (s, k) => ![...years.get(s)].some(y => years.get(k).has(y))
+    && [...months.get(s)].some(m => [...months.get(k)].some(n => Math.abs(m - n) <= MONTH_DRIFT));
+  const toks = new Map([...keys].map(k => [k, new Set(k.split(' '))]));
+  // For each name, the longer names it is the whole of (and at least half of).
+  const supersets = new Map();
+  for (const [s, ts] of toks) {
+    if (ts.size < 2) continue;                                  // one word is too little to go on
+    for (const [k, tk] of toks) {
+      if (k === s || tk.size <= ts.size || ts.size / tk.size < 0.5) continue;
+      if ([...ts].every(t => tk.has(t)) && renameOf(s, k)) (supersets.get(s) || supersets.set(s, []).get(s)).push(k);
+    }
+  }
+  const parent = new Map();
+  for (const [s, sup] of supersets) if (sup.length === 1) parent.set(sup[0], s);
+  // A longer name contained by two shorter ones is itself ambiguous: leave it alone.
+  const claims = new Map();
+  for (const [s, sup] of supersets) if (sup.length === 1) claims.set(sup[0], (claims.get(sup[0]) || 0) + 1);
+  for (const [k, n] of claims) if (n > 1) parent.delete(k);
+  const root = k => { const seen = new Set(); while (parent.has(k) && !seen.has(k)) { seen.add(k); k = parent.get(k); } return k; };
+  const out = new Map();
+  for (const k of keys) out.set(k, root(k));
+  return out;
+}
+function eventFamily(norm){
+  const k = familyCanon(norm);
+  if (!STATE.famMap || STATE.famMapFor !== STATE.events || STATE.famMapLen !== STATE.events.length) {
+    STATE.famMap = buildFamilyMap(STATE.events.filter(e => e.category !== 'Service Event'));
+    STATE.famMapFor = STATE.events; STATE.famMapLen = STATE.events.length;
+  }
+  return (STATE.famMap.get(k) || k) || String(norm || '');
+}
+// A row that stands for several dated runnings shows the show's name, not one date.
+const undatedName = s => String(s || '').replace(/\s*[\-–—]?\s*\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b\s*[\-–—]?\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
 // How far a show may slide between seasons and still be the same running.
 // One or two months is the usual drift (Maricopa moved May→Apr and Oct→Sep in
@@ -2333,11 +2431,11 @@ function seriesScheduleName(norm, s){
 // or Home & Flower (2025 on), and January only ever pairs with January.
 function matchName(e){
   for (const s of seriesList()) if (seriesMember(e, s)) { const sl = seriesSlot(e, s); return `series:${s.id}:${sl ? sl.id : 'other'}`; }
-  return e.eventNorm;
+  return 'fam:' + eventFamily(e.eventNorm);
 }
 
 // Match one season's events against another's, by name (a series show by its slot,
-// see matchName).
+// any other show by its family, see matchName and eventFamily).
 //
 // A name's entries within a season are grouped by month first, so two rows for
 // the same show in the same month count as one running.
@@ -2373,6 +2471,9 @@ function matchEventsByName(eventsA, eventsB){
         out[key].orders += ev.orders;
       }
     }
+    // Two dated runnings in one month ("... 3/7" and "... 3/21") read as the show.
+    for (const g of Object.values(out))
+      if (g.events.some(e => e.eventDisplay !== g.eventDisplay)) g.eventDisplay = undatedName(g.eventDisplay) || g.eventDisplay;
     return Object.values(out);
   };
   const byName = groups => {
@@ -2573,6 +2674,7 @@ function removeYear(year){
 }
 
 function rebuildDerived(){
+  STATE.famMap = null;          // names may have changed: event families are rebuilt on next use
   // Dates are stored as UTC midnight; year/month must be read in UTC or every
   // first-of-month event lands in the previous month (and Jan 1 in the previous year).
   normalizeDates(STATE.events);
@@ -4677,6 +4779,7 @@ const EV_TABS = [
   {key:'grew',     lbl:'Top growers'},
   {key:'declined', lbl:'Top decliners'},
   {key:'new',      lbl:'New this year'},
+  {key:'returning',lbl:'Returning'},
   {key:'lost',     lbl:"Didn't return"},
   {key:'moved',    lbl:'Moved later'},
 ];
@@ -4817,10 +4920,17 @@ function renderEvent(){
 
   const ALLOWED_NEW = new Set(['Elite', 'Key', 'Traditional']);
   const eligibleNew = m.newOnes.filter(o => ALLOWED_NEW.has(o.category));
+  // "New this year" is only shows never worked before. Two kinds go to Returning:
+  // a show missing from the older season that ran in an earlier one (back), and an
+  // extra date of a show worked in both seasons (added date).
+  const backOf = new Map(eligibleNew.map(o => [o, priorRunning(o.eventNorm, STATE.evYearA, o.addedDate ? o.month : null)]));
+  const isReturning = o => !!backOf.get(o) || !!o.addedDate;
+  const brandNew = eligibleNew.filter(o => !isReturning(o));
+  const returning = eligibleNew.filter(isReturning);
 
   const campLbl = STATE.evCampaign === 'all' ? '' : ` • Campaign ${['', 'I', 'II', 'III'][STATE.evCampaign]}`;
   document.getElementById('evMatchSummary').textContent =
-    `${m.matched.length} matched • ${eligibleNew.length} new (Elite/Key/Traditional) in ${STATE.evYearB} • ${m.lostOnes.length} didn't return • ${moved.size} moved later${campLbl}` +
+    `${m.matched.length} matched • ${brandNew.length} new and ${returning.length} returning (Elite/Key/Traditional) in ${STATE.evYearB} • ${m.lostOnes.length} didn't return • ${moved.size} moved later${campLbl}` +
     (notYet.length ? ` • ${notYet.length} from ${MONTH_NAMES[lastMonthB + 1]}–Dec not reached yet in ${STATE.evYearB}` : '') +
     ` • service events ${svcB.length} vs ${svcA.length} (volume, not name-matched)`;
 
@@ -4839,7 +4949,8 @@ function renderEvent(){
     matched: m.matched.length,
     grew: m.matched.filter(x => x.b.total - x.a.total > 0).length,
     declined: m.matched.filter(x => x.b.total - x.a.total < 0).length,
-    'new': eligibleNew.length,
+    'new': brandNew.length,
+    returning: returning.length,
     lost: m.lostOnes.length,
     moved: moved.size,
   };
@@ -4907,13 +5018,14 @@ function renderEvent(){
     }));
     if (tab === 'grew') rows = rows.filter(r => r.diff > 0);
     if (tab === 'declined') rows = rows.filter(r => r.diff < 0);
-  } else if (tab === 'new') {
-    rows = eligibleNew.map(o => {
-      const back = priorRunning(o.eventNorm, STATE.evYearA, o.addedDate ? o.month : null);
+  } else if (tab === 'new' || tab === 'returning') {
+    rows = (tab === 'new' ? brandNew : returning).map(o => {
+      const back = backOf.get(o);
       return {
         name: o.eventDisplay, cat: o.category, tev: gEv(o), month: o.month,
         evsB: o.events,
         dateOnly: o.addedDate && !back, backFrom: back,
+        bookedIn: !back && !o.addedDate ? priorBooking(o.eventNorm, STATE.evYearA + 1) : null,
         vA: 0, vB: o.total, oA: 0, oB: o.orders, diff: o.total, pct: null
       };
     });
@@ -4990,7 +5102,8 @@ function renderEvent(){
     html += `<tr>
       <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${escapeHtml(r.name)}${
         r.backFrom ? ` <span class="badge bb" title="last ran in ${r.backFrom.year} (${r.backFrom.months.map(x => MONTH_NAMES[x]).join(', ')}); not in ${STATE.evYearA}, so it is back rather than new">back from ${r.backFrom.year}</span>`
-        : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'new' ? 'added' : 'dropped'} date</span>` : ''
+        : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'lost' ? 'dropped' : 'added'} date</span>`
+        : r.bookedIn ? ` <span class="badge by" title="on the ${r.bookedIn} books with no sales and no orders, so it never counted as worked">booked ${r.bookedIn}, no sales</span>` : ''
       }</td>
       <td style="white-space:nowrap;">${catTag(r.cat)}${r.tev ? terrTag(r.tev) : ''}</td>
       <td style="color:var(--mut);white-space:nowrap;">${
