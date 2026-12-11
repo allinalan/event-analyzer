@@ -4779,6 +4779,7 @@ const EV_TABS = [
   {key:'grew',     lbl:'Top growers'},
   {key:'declined', lbl:'Top decliners'},
   {key:'new',      lbl:'New this year'},
+  {key:'returning',lbl:'Returning'},
   {key:'lost',     lbl:"Didn't return"},
   {key:'moved',    lbl:'Moved later'},
 ];
@@ -4919,10 +4920,17 @@ function renderEvent(){
 
   const ALLOWED_NEW = new Set(['Elite', 'Key', 'Traditional']);
   const eligibleNew = m.newOnes.filter(o => ALLOWED_NEW.has(o.category));
+  // "New this year" is only shows never worked before. Two kinds go to Returning:
+  // a show missing from the older season that ran in an earlier one (back), and an
+  // extra date of a show worked in both seasons (added date).
+  const backOf = new Map(eligibleNew.map(o => [o, priorRunning(o.eventNorm, STATE.evYearA, o.addedDate ? o.month : null)]));
+  const isReturning = o => !!backOf.get(o) || !!o.addedDate;
+  const brandNew = eligibleNew.filter(o => !isReturning(o));
+  const returning = eligibleNew.filter(isReturning);
 
   const campLbl = STATE.evCampaign === 'all' ? '' : ` • Campaign ${['', 'I', 'II', 'III'][STATE.evCampaign]}`;
   document.getElementById('evMatchSummary').textContent =
-    `${m.matched.length} matched • ${eligibleNew.length} new (Elite/Key/Traditional) in ${STATE.evYearB} • ${m.lostOnes.length} didn't return • ${moved.size} moved later${campLbl}` +
+    `${m.matched.length} matched • ${brandNew.length} new and ${returning.length} returning (Elite/Key/Traditional) in ${STATE.evYearB} • ${m.lostOnes.length} didn't return • ${moved.size} moved later${campLbl}` +
     (notYet.length ? ` • ${notYet.length} from ${MONTH_NAMES[lastMonthB + 1]}–Dec not reached yet in ${STATE.evYearB}` : '') +
     ` • service events ${svcB.length} vs ${svcA.length} (volume, not name-matched)`;
 
@@ -4941,7 +4949,8 @@ function renderEvent(){
     matched: m.matched.length,
     grew: m.matched.filter(x => x.b.total - x.a.total > 0).length,
     declined: m.matched.filter(x => x.b.total - x.a.total < 0).length,
-    'new': eligibleNew.length,
+    'new': brandNew.length,
+    returning: returning.length,
     lost: m.lostOnes.length,
     moved: moved.size,
   };
@@ -5009,9 +5018,9 @@ function renderEvent(){
     }));
     if (tab === 'grew') rows = rows.filter(r => r.diff > 0);
     if (tab === 'declined') rows = rows.filter(r => r.diff < 0);
-  } else if (tab === 'new') {
-    rows = eligibleNew.map(o => {
-      const back = priorRunning(o.eventNorm, STATE.evYearA, o.addedDate ? o.month : null);
+  } else if (tab === 'new' || tab === 'returning') {
+    rows = (tab === 'new' ? brandNew : returning).map(o => {
+      const back = backOf.get(o);
       return {
         name: o.eventDisplay, cat: o.category, tev: gEv(o), month: o.month,
         evsB: o.events,
@@ -5093,7 +5102,7 @@ function renderEvent(){
     html += `<tr>
       <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${escapeHtml(r.name)}${
         r.backFrom ? ` <span class="badge bb" title="last ran in ${r.backFrom.year} (${r.backFrom.months.map(x => MONTH_NAMES[x]).join(', ')}); not in ${STATE.evYearA}, so it is back rather than new">back from ${r.backFrom.year}</span>`
-        : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'new' ? 'added' : 'dropped'} date</span>`
+        : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'lost' ? 'dropped' : 'added'} date</span>`
         : r.bookedIn ? ` <span class="badge by" title="on the ${r.bookedIn} books with no sales and no orders, so it never counted as worked">booked ${r.bookedIn}, no sales</span>` : ''
       }</td>
       <td style="white-space:nowrap;">${catTag(r.cat)}${r.tev ? terrTag(r.tev) : ''}</td>
