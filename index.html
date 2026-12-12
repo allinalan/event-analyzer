@@ -2307,6 +2307,15 @@ function priorBooking(eventNorm, beforeYear){
   return past.length ? Math.max(...past.map(e => e.year)) : null;
 }
 
+// The newer season's $0 booking of a show that reads as "didn't return": it is
+// on the books (FallFest In the Park, 2026) but no sales have landed against it.
+function bookedWithoutSales(eventNorm, year, nearMonth){
+  const fam = eventFamily(eventNorm);
+  const hits = STATE.events.filter(e => e.year === year && didNotRun(e) && eventFamily(e.eventNorm) === fam
+    && Math.abs(e.month - nearMonth) <= MONTH_DRIFT);
+  return hits.length ? hits[0] : null;
+}
+
 // ---- Event families: one show, however the sheet spells it from row to row.
 // The sheet writes the date into the name ("Queen Creek Family Market 1/24",
 // "11/14 Queen Creek Family Market", "Queen Creek Family Market-April"), so an
@@ -2323,7 +2332,8 @@ function priorBooking(eventNorm, beforeYear){
 //      the two names never ran in the same season, ran within MONTH_DRIFT of each
 //      other in the year, and that longer name is the sole candidate: "Women's Health & Beauty Expo" sits
 //      inside both its Tucson and its Scottsdale names, and those are two shows.
-//   Names that merely share most words are never merged: that is how a show in
+//   (A third step, scheduleRenames, links names the Show Shift Schedule shows are
+//   one show.) Names that merely share most words are never merged: that is how a show in
 //   another city looks (Crossroads Gun Show Mesa vs Phoenix, Maricopa vs Mohave
 //   County Home & Garden), and a different city is a different event.
 const FAMILY_STOP = new Set(['of', 'the', 'and', 'a', 'an', 'at', 'in', 'on', 'annual', 'az', 'arizona', 'event', 'events']);
@@ -2348,7 +2358,7 @@ function familyTokens(norm){
 }
 const familyCanon = norm => familyTokens(norm).join(' ');
 
-function buildFamilyMap(events){
+function buildFamilyMap(events, schedule){
   const keys = new Set(), years = new Map(), months = new Map();
   for (const e of events) {
     const k = familyCanon(e.eventNorm);
@@ -2381,12 +2391,68 @@ function buildFamilyMap(events){
   const root = k => { const seen = new Set(); while (parent.has(k) && !seen.has(k)) { seen.add(k); k = parent.get(k); } return k; };
   const out = new Map();
   for (const k of keys) out.set(k, root(k));
+  // 3. A rename the names cannot show, the Show Shift Schedule can. Vector booked
+  //    2026's FallFest In the Park as "Prescott Fall Arts & Crafts Show": the two
+  //    share only "fall", but the schedule has FallFest on those exact dates in
+  //    Prescott. See scheduleRenames for how narrow that is.
+  for (const [from, to] of scheduleRenames(events, schedule, keys, renameOf)) {
+    const target = out.get(to) || to, was = out.get(from) || from;
+    for (const k of keys) if (k === from || out.get(k) === was) out.set(k, target);
+  }
+  return out;
+}
+
+// Pairs [sales name, schedule name] (as family keys) where the sales sheet and the
+// Show Shift Schedule call one show by two names. All of these must hold:
+//   - the booking and the sales event start on the same day;
+//   - the booking's town is in the sales event's name (FallFest's is Prescott);
+//   - neither already has a same-named partner that day, and each is the only
+//     unpaired candidate for the other (a busy Saturday pairs nothing);
+//   - the schedule's name is a show with sales history, and the two names never
+//     ran in the same season (renameOf).
+function scheduleRenames(events, schedule, keys, renameOf){
+  const out = [];
+  if (!schedule) return out;
+  const yearsMap = schedule.years || {};
+  const bookings = Object.keys(yearsMap).length ? Object.values(yearsMap).flat() : (schedule.events || []);
+  const day = v => String(v || '').slice(0, 10);
+  const salesByDay = new Map();
+  for (const e of events) { const d = day(e.startDate); if (d) (salesByDay.get(d) || salesByDay.set(d, []).get(d)).push(e); }
+  const bookByDay = new Map();
+  for (const b of bookings) { const d = day(b.start); if (d && b.name) (bookByDay.get(d) || bookByDay.set(d, []).get(d)).push(b); }
+  const sameName = (e, b) => namesAgree(schedNorm(e.eventRaw || e.eventNorm), schedNorm(b.name))
+    || familyCanon(e.eventNorm) === familyCanon(b.name);
+  const town = b => {
+    const c = /\d/.test(b.city || '') ? b.venue : b.city;      // some rows carry the end date in the city column
+    return cityNorm(c).split(' ').filter(t => t.length >= 4 && !FAMILY_STOP.has(t));
+  };
+  for (const [d, bs] of bookByDay) {
+    const es = salesByDay.get(d);
+    if (!es) continue;
+    const openB = bs.filter(b => !es.some(e => sameName(e, b)));
+    const openE = es.filter(e => !bs.some(b => sameName(e, b)));
+    const pairs = [];
+    for (const b of openB) {
+      const t = town(b);
+      if (!t.length) continue;
+      for (const e of openE) {
+        const name = ` ${searchNorm(e.eventNorm)} `;
+        if (t.every(w => name.includes(` ${w} `))) pairs.push([e, b]);
+      }
+    }
+    for (const [e, b] of pairs) {
+      if (pairs.filter(p => p[0] === e || p[1] === b).length !== 1) continue;   // only a lone candidate pairs
+      const from = familyCanon(e.eventNorm), to = familyCanon(b.name);
+      if (!from || !to || from === to || !keys.has(to) || !keys.has(from) || !renameOf(from, to)) continue;
+      out.push([from, to]);
+    }
+  }
   return out;
 }
 function eventFamily(norm){
   const k = familyCanon(norm);
   if (!STATE.famMap || STATE.famMapFor !== STATE.events || STATE.famMapLen !== STATE.events.length) {
-    STATE.famMap = buildFamilyMap(STATE.events.filter(e => e.category !== 'Service Event'));
+    STATE.famMap = buildFamilyMap(STATE.events.filter(e => e.category !== 'Service Event'), STATE.schedule);
     STATE.famMapFor = STATE.events; STATE.famMapLen = STATE.events.length;
   }
   return (STATE.famMap.get(k) || k) || String(norm || '');
@@ -5032,6 +5098,7 @@ function renderEvent(){
   } else if (tab === 'lost') {
     rows = m.lostOnes.map(o => ({
       name: o.eventDisplay, cat: o.category, tev: gEv(o), month: o.month, dateOnly: o.droppedDate,
+      bookedNoSales: o.droppedDate ? null : bookedWithoutSales(o.eventNorm, STATE.evYearB, o.month),
       evsA: o.events,
       vA: o.total, vB: 0, oA: o.orders, oB: 0, diff: -o.total, pct: -1
     }));
@@ -5103,6 +5170,7 @@ function renderEvent(){
       <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${escapeHtml(r.name)}${
         r.backFrom ? ` <span class="badge bb" title="last ran in ${r.backFrom.year} (${r.backFrom.months.map(x => MONTH_NAMES[x]).join(', ')}); not in ${STATE.evYearA}, so it is back rather than new">back from ${r.backFrom.year}</span>`
         : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'lost' ? 'dropped' : 'added'} date</span>`
+        : r.bookedNoSales ? ` <span class="badge by" title="on the ${STATE.evYearB} books as “${escapeHtml(r.bookedNoSales.eventDisplay)}” (${MONTH_NAMES[r.bookedNoSales.month]} ${Number(String(r.bookedNoSales.startDate).slice(8, 10))}) with no sales and no orders yet, so it does not count as worked">on ${STATE.evYearB} books, no sales</span>`
         : r.bookedIn ? ` <span class="badge by" title="on the ${r.bookedIn} books with no sales and no orders, so it never counted as worked">booked ${r.bookedIn}, no sales</span>` : ''
       }</td>
       <td style="white-space:nowrap;">${catTag(r.cat)}${r.tev ? terrTag(r.tev) : ''}</td>
