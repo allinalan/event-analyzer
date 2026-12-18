@@ -3043,6 +3043,74 @@ function filterByCat(events){
   return events.filter(e => e.category === STATE.catFilter);
 }
 
+// ============================================
+// THE RSD SHOW SHIFT BOARD, READ LIVE (read only)
+// ============================================
+// What's booked for next season lives on the Show Shift Board (allinalan/rsd-show-shift-board,
+// Supabase), not in data.json: the nightly job only saves this season's booked rows. So the page
+// reads the board itself, the way reps do: the board's `events` table is public to read by design
+// (row-level security guards writes), and its address and public key come from the board's own
+// config.js on this same site, so nothing here holds a copy of a key and a new key is followed.
+// Only the fields below are asked for (no shifts, no contacts). It never writes. A read that fails
+// leaves Rebook on the saved schedule, and the card says the board was not read.
+//
+// Each board show has an id `YYYY-<base>`; the base stays with the show from year to year, and
+// `vcNumber` is the VectorConnect event it was booked under. So a sale is followed to its board
+// show by VC number, and from there to next season's entry by base, whatever either is called
+// (2026's "Prescott Fall Arts & Crafts Show" in VC is the board's FallFest In the Park).
+const BOARD_CONFIG_URL = '/rsd-show-shift-board/config.js';
+const BOARD = { state: 'idle', events: [], readAt: null, error: null };
+let BOARD_LOAD = null;
+const vcKey = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+
+function loadBoard(){
+  if (BOARD_LOAD) return BOARD_LOAD;
+  BOARD.state = 'loading';
+  BOARD_LOAD = (async () => {
+    const cfgRes = await fetch(BOARD_CONFIG_URL, { cache: 'no-store' });
+    if (!cfgRes.ok) throw new Error(`the board's settings did not load (HTTP ${cfgRes.status})`);
+    const src = await cfgRes.text();
+    const url = (src.match(/supabaseUrl:\s*["']([^"']+)["']/) || [])[1];
+    const key = (src.match(/supabaseAnonKey:\s*["']([^"']+)["']/) || [])[1];
+    if (!url || !key) throw new Error('the board has no database settings');
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) throw new Error('the board names an unexpected database address');
+    const cols = ['id', 'name:data->>name', 'start:data->>startDate', 'end:data->>endDate', 'weekend:data->>weekend',
+      'status:data->>status', 'vcNumber:data->>vcNumber', 'dead:data->>dead', 'neverWork:data->>neverWork',
+      'skipNext:data->>skipNext', 'cityState:data->>cityState'].join(',');
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 12000);
+      let res;
+      try {
+        res = await fetch(`${url}/rest/v1/events?select=${encodeURIComponent(cols)}&order=id`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 999}` }, signal: ctl.signal, cache: 'no-store' });
+      } finally { clearTimeout(timer); }
+      if (!res.ok) throw new Error(`the board answered HTTP ${res.status}`);
+      const page = await res.json();
+      if (!Array.isArray(page)) throw new Error('the board sent something that is not a list of shows');
+      rows.push(...page);
+      if (page.length < 1000) break;
+    }
+    if (!rows.length) throw new Error('the board sent no shows');
+    const yes = v => v === true || v === 'true';
+    BOARD.events = rows.map(r => {
+      const m = /^(\d{4})-(.+)$/.exec(String(r.id || ''));
+      return m ? { id: r.id, year: Number(m[1]), base: m[2], name: String(r.name || '').trim(),
+        start: r.start || r.weekend || null, end: r.end || r.start || r.weekend || null, status: String(r.status || '').trim(),
+        vcNumber: vcKey(r.vcNumber), dead: yes(r.dead), neverWork: yes(r.neverWork), skipNext: yes(r.skipNext),
+        cityState: String(r.cityState || '').trim() } : null;
+    }).filter(Boolean);
+    BOARD.state = 'ok'; BOARD.readAt = new Date(); BOARD.error = null;
+    return BOARD;
+  })().catch(err => {
+    BOARD.state = 'error'; BOARD.events = []; BOARD.error = (err && err.name === 'AbortError') ? 'the board did not answer in time' : (err && err.message) || String(err);
+    console.warn('Show Shift Board not read:', err);
+    return BOARD;
+  });
+  return BOARD_LOAD;
+}
+
 // =================================================
 // AUTO INSIGHTS — rule-based analysis of the data
 // =================================================
@@ -3258,55 +3326,116 @@ function generateInsights(primaryYear, compareYear, scope){
   const shiftsKnown = g => !!g && g.shifts > 0 && !g.gaps;      // every running of it has a shift count
   const perShift = g => g.total / g.shifts;
 
-  // Rebook: the season's best shows against next season's Show Shift Schedule, in the months
-  // that schedule covers so far (the Jan-May sheet fills before the Sept-Feb one).
+  // Rebook: the season's best shows against next season's bookings, in the months those cover so
+  // far. Next season comes from the Show Shift Board, read live (BOARD); if the board could not
+  // be read, from the schedule data.json saved, which only some seasons carry.
   if (Y === STATE.years[STATE.years.length - 1]) {
     const yearsMap = (STATE.schedule && STATE.schedule.years) || {};
-    const next = yearsMap[Y + 1] || yearsMap[String(Y + 1)] || [];
+    const boardNext = BOARD.state === 'ok' ? BOARD.events.filter(b => b.year === Y + 1 && b.start) : [];
+    const fromBoard = boardNext.length > 0;
+    const next = fromBoard ? boardNext : (yearsMap[Y + 1] || yearsMap[String(Y + 1)] || []);
+    const boardNote = BOARD.state === 'error' ? ` The Show Shift Board couldn't be read (${escapeHtml(BOARD.error)}); reload to try again.` : '';
     if (!next.length) {
-      add('decide', 'neutral', `Rebook: ${Y + 1} bookings aren't in the data yet`,
-        `The nightly pull reads the Show Shift Schedules through ${Y}. Once it reads ${Y + 1}'s, this lists your best ${Y} shows that are not yet booked for ${Y + 1}.`, 0, { rank: 1 });
+      if (BOARD.state === 'idle' || BOARD.state === 'loading') {
+        add('decide', 'neutral', `Rebook: reading ${Y + 1} bookings from the Show Shift Board…`, `This card fills in once the board answers.`, 0, { rank: 1 });
+      } else {
+        add('decide', 'neutral', `Rebook: no ${Y + 1} bookings to check against`,
+          `${BOARD.state === 'ok' ? `The Show Shift Board has no ${Y + 1} shows yet, and the saved data has no ${Y + 1} schedule.` : `The saved data has no ${Y + 1} schedule.`}${boardNote}`, 0, { rank: 1 });
+      }
     } else {
       const nm = b => Number(String(b.start).slice(5, 7)) - 1;
-      const covered = new Set(next.map(nm).filter(x => x >= 0));
-      const firstCovered = Math.min(...covered), lastCovered = Math.max(...covered);
+      // A month counts as covered once next season has 3 or more shows in it: one stray October
+      // booking must not make June to October look booked-up.
+      const perMonth = new Map();
+      for (const b of next) { const mo = nm(b); if (mo >= 0 && mo <= 11) perMonth.set(mo, (perMonth.get(mo) || 0) + 1); }
+      const covered = new Set([...perMonth].filter(([, n]) => n >= 3).map(([mo]) => mo));
+      const monthsText = (() => {                                // "Jan–May, Oct–Nov"
+        const ms = [...covered].sort((x, z) => x - z), runs = [];
+        for (const mo of ms) { const r = runs[runs.length - 1]; if (r && mo === r[1] + 1) r[1] = mo; else runs.push([mo, mo]); }
+        return runs.map(([x, z]) => x === z ? MONTH_NAMES[x] : `${MONTH_NAMES[x]}–${MONTH_NAMES[z]}`).join(', ');
+      })();
       const state = b => {                                       // booked > not yet > lost the spot
+        if (b.dead) return 1;
         const st = String(b.status || '').toLowerCase();
         return /^booked/.test(st) ? 3 : /full|cancel|no date/.test(st) ? 1 : 2;
       };
+      const SHORT = { 'booking request needed': 'request needed', 'booking request submitted': 'request sent',
+        'ok to book - need contract': 'need contract', 'pending promoter acceptance': 'pending promoter' };
+      const statusWord = b => { const s = b.dead ? 'cancelled' : String(b.status || 'no status').trim().toLowerCase(); return SHORT[s] || s; };
+      // VC number -> the board show it was booked under, this season.
+      const boardByVc = new Map();
+      if (BOARD.state === 'ok') for (const b of BOARD.events) if (b.year === Y && b.vcNumber) boardByVc.set(b.vcNumber, b);
+      const runningsOf = new Map();                              // show -> its months this season
+      for (const e of STATE.byYear[Y] || []) {
+        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e)) continue;
+        const k = matchName(e);
+        (runningsOf.get(k) || runningsOf.set(k, new Set()).get(k)).add(e.month);
+      }
+      // Months within MONTH_DRIFT of each other are one running; a wider gap starts the next.
+      const runningOf = (k, mo) => {
+        const ms = [...runningsOf.get(k)].sort((x, z) => x - z);
+        let start = ms[0];
+        for (let i = 1; i < ms.length && ms[i] <= mo; i++) if (ms[i] - ms[i - 1] > MONTH_DRIFT) start = ms[i];
+        return { start, many: ms[ms.length - 1] - ms[0] > MONTH_DRIFT };
+      };
       const best = new Map();
       for (const e of STATE.byYear[Y] || []) {
-        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e) || e.month < firstCovered || e.month > lastCovered) continue;
-        const k = matchName(e);
-        const g = best.get(k) || { k, name: undatedName(e.eventDisplay) || e.eventDisplay, total: 0, raws: [], months: new Set() };
-        g.total += e.total; g.raws.push(schedNorm(e.eventRaw)); g.months.add(e.month); best.set(k, g);
+        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e) || !covered.has(e.month)) continue;
+        const run = runningOf(matchName(e), e.month);
+        const k = matchName(e), key = `${k}|${run.start}`;
+        const label = (undatedName(e.eventDisplay) || e.eventDisplay) + (run.many ? ` (${MONTH_NAMES[run.start]})` : '');
+        const g = best.get(key) || { k, name: label, total: 0, raws: [], months: new Set(), shows: new Map() };
+        g.total += e.total; g.raws.push(schedNorm(e.eventRaw)); g.months.add(e.month);
+        const bs = boardByVc.get(vcKey(e.eventId || eventIdOf(e)));
+        if (bs) g.shows.set(bs.base, bs);
+        best.set(key, g);
       }
-      const notOn = [], notYet = [], lostSpot = [];
+      // Two rows with one name (the Maricopa Home & Garden Show runs in January and October) say
+      // which month they are.
+      const nameCount = new Map();
+      for (const g of best.values()) nameCount.set(g.name, (nameCount.get(g.name) || 0) + 1);
+      for (const g of best.values()) if (nameCount.get(g.name) > 1) g.name += ` (${MONTH_NAMES[Math.min(...g.months)]})`;
+      const notOn = [], notYet = [], lostSpot = [], passed = [];
+      let byId = 0;
       for (const g of best.values()) {
         if (g.total < 3000) continue;
-        // A booking is this show if it is named for it (also as "(Formerly ...)" or spelled
-        // "Winter Fest" for "Winterfest") and falls within MONTH_DRIFT of when it ran, so
-        // Winter Carefree cannot vouch for Spring Carefree.
-        const hits = next.filter(b => [...g.months].some(mo => Math.abs(mo - nm(b)) <= MONTH_DRIFT)
+        // Already decided on the board: never work it again, or skip next season.
+        const no = [...g.shows.values()].find(s => s.neverWork || s.skipNext);
+        if (no) { passed.push({ ...g, status: no.neverWork ? 'never work again' : 'skip next season' }); continue; }
+        // The same board show next season, by its base: exact, whatever either season calls it.
+        let hits = fromBoard ? next.filter(b => g.shows.has(b.base)) : [];
+        if (hits.length) byId++;
+        // Otherwise by name: named for it (also as "(Formerly ...)" or "Winter Fest" for "Winterfest")
+        // and within MONTH_DRIFT of when it ran, so Winter Carefree cannot vouch for Spring Carefree.
+        if (!hits.length) hits = next.filter(b => [...g.months].some(mo => Math.abs(mo - nm(b)) <= MONTH_DRIFT)
           && (matchName({ eventRaw: b.name, eventNorm: normalizeEventName(b.name), year: Y + 1, month: nm(b) }) === g.k
             || bookingNames(b.name).some(n => g.raws.some(r => sameShowName(r, n)))));
         if (!hits.length) { notOn.push(g); continue; }
         const top = hits.reduce((x, z) => state(z) > state(x) ? z : x);
-        if (state(top) === 2) notYet.push({ ...g, status: String(top.status || 'no status').trim() });
-        else if (state(top) === 1) lostSpot.push({ ...g, status: String(top.status).trim() });
+        if (state(top) === 2) notYet.push({ ...g, status: statusWord(top) });
+        else if (state(top) === 1) lostSpot.push({ ...g, status: statusWord(top) });
       }
       const list = (arr, withStatus) => arr.sort((x, z) => z.total - x.total).slice(0, 4)
-        .map(g => `<strong>${escapeHtml(g.name)}</strong> ${kfmt(g.total)}${withStatus ? ` (${escapeHtml(g.status.toLowerCase())})` : ''}`).join(', ')
+        .map(g => `<strong>${escapeHtml(g.name)}</strong> ${kfmt(g.total)}${withStatus ? ` (${escapeHtml(g.status)})` : ''}`).join(', ')
         + (arr.length > 4 ? `, and ${arr.length - 4} more` : '');
+      const where = fromBoard ? 'the board' : `the ${Y + 1} schedule`;
       const parts = [
-        notOn.length ? `Not on the ${Y + 1} schedule: ${list(notOn)}.` : '',
+        notOn.length ? `Not on ${where} for ${Y + 1}: ${list(notOn)}.` : '',
         notYet.length ? `On it, not booked yet: ${list(notYet, true)}.` : '',
         lostSpot.length ? `Lost the spot: ${list(lostSpot, true)}.` : '',
+        passed.length ? `Already passed on: ${list(passed, true)}.` : '',
       ].filter(Boolean);
+      const readAt = BOARD.readAt ? BOARD.readAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+      const savedOn = STATE.schedule && STATE.schedule.pulledAt ? String(STATE.schedule.pulledAt).slice(0, 10) : '';
+      const source = fromBoard
+        ? `From the Show Shift Board, read at ${readAt}${byId ? ` (${byId} matched by the board's own link to the VectorConnect event, the rest by name)` : ''}.`
+        : `From the schedule saved${savedOn ? ` ${savedOn}` : ''}.${boardNote}`;
       const n = notOn.length + notYet.length + lostSpot.length;
       if (n) add('decide', 'caution', `Rebook: ${n} of your best ${Y} shows aren't booked for ${Y + 1} yet`,
-        `${parts.join('<br>')}<br><span class="insight-basis">Counts ${Y} shows of $3k or more from ${MONTH_NAMES[firstCovered]}–${MONTH_NAMES[lastCovered]}, the months the ${Y + 1} schedule covers so far.</span>`,
+        `${parts.join('<br>')}<br><span class="insight-basis">Counts ${Y} shows of $3k or more in ${monthsText}, the months ${where} covers for ${Y + 1} so far. ${source}</span>`,
         sum([...notOn, ...notYet, ...lostSpot], g => g.total), { rank: 1, wide: true });
+      else add('decide', 'positive', `Rebook: your best ${Y} shows in ${monthsText} are booked for ${Y + 1}`,
+        `${passed.length ? `${parts.join('<br>')}<br>` : ''}<span class="insight-basis">${source}</span>`, 0, { rank: 1 });
     }
   }
 
@@ -4453,6 +4582,11 @@ function insightBridgeHtml(rows){
 }
 
 function renderInsights(primaryYear, compareYear, scope){
+  if (!BOARD_LOAD) loadBoard().then(() => {
+    const onOverview = document.getElementById('overviewPage').classList.contains('active');
+    const panel = document.getElementById('insightsPanel');
+    if (onOverview && panel && panel.style.display !== 'none') renderInsights(STATE.primaryYear, STATE.insightCompareYear, getActiveScope());
+  });
   const insights = generateInsights(primaryYear, compareYear, scope);
   const SECTIONS = [
     {key:'track',  lbl:'Are we on track?'},
