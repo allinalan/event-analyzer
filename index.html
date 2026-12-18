@@ -3052,6 +3052,31 @@ function isExcludedFromInsights(ev){
 }
 function insightEvents(events){ return events.filter(e => !isExcludedFromInsights(e)); }
 
+// ---- Profitability (Alan, 2026-12-18; CLAUDE.md "Business rules"). A rep makes about 35-40% of CPO
+// after expenses; 37.5% is used here. The reps working a show pay its booth cost on top of that, split
+// evenly across the shifts. So a show's take-home is CPO x 37.5% - cost, and per shift, that over its
+// shifts. `cost` comes from data.json (rsd-event-analyzer lib/costs.js: VectorConnect's Event Cost from
+// the Show Shift Board, else the Sheet's Cost cell); a show without one is never guessed at.
+const REP_RATE = 0.375;
+const REP_RATE_TXT = '37.5%';
+const hasCosts = () => STATE.events.some(e => e.cost != null);
+// What the reps kept from these events after the booth: null unless every one has a cost; perShift
+// only when every one has a shift count too.
+function takeHome(evs){
+  if (!evs || !evs.length || evs.some(e => e.cost == null)) return null;
+  const total = evs.reduce((a, e) => a + (e.total || 0), 0), cost = evs.reduce((a, e) => a + e.cost, 0);
+  const net = total * REP_RATE - cost;
+  const shifts = evs.every(e => e.shifts > 0) ? evs.reduce((a, e) => a + e.shifts, 0) : null;
+  return { total, cost, net, shifts, perShift: shifts ? net / shifts : null, breakEven: cost / REP_RATE };
+}
+
+// The By Event cell: what one shift took home after the booth, with the sum behind it on hover.
+function takeHomeCell(evs){
+  const t = takeHome(evs);
+  if (!t || t.perShift == null || !t.total) return `<td class="r"><span class="dim" title="${t ? 'no shift count for every date' : 'no cost for this show'}">—</span></td>`;
+  return `<td class="r ${deltaClass(t.perShift)}" title="${fmt$(t.total)} × ${REP_RATE_TXT} − ${fmt$(t.cost)} booth, over ${t.shifts} shift${t.shifts === 1 ? '' : 's'}. Break-even: ${fmt$(t.breakEven)}">${fmtDelta$(t.perShift)}</td>`;
+}
+
 // Three questions, in the order Alan, Matt and Wes ask them in the review:
 //   track  - are we on track? (the headline, and where the dollars went)
 //   why    - what moved it (ranked by dollar impact, one card per story)
@@ -3249,8 +3274,8 @@ function generateInsights(primaryYear, compareYear, scope){
       if (isSvc(e)) continue;
       const k = matchName(e);
       let g = out.get(k);
-      if (!g) out.set(k, g = { k, name: undatedName(e.eventDisplay) || e.eventDisplay, cat: e.category, total: 0, shifts: 0, gaps: 0, days: 0 });
-      g.total += e.total;
+      if (!g) out.set(k, g = { k, name: undatedName(e.eventDisplay) || e.eventDisplay, cat: e.category, total: 0, shifts: 0, gaps: 0, days: 0, evs: [] });
+      g.total += e.total; g.evs.push(e);
       if (e.shifts > 0) g.shifts += e.shifts; else g.gaps++;
       const d0 = new Date(e.startDate), d1 = new Date(e.endDate || e.startDate);
       g.days += isNaN(d1 - d0) ? 1 : Math.max(1, Math.round((d1 - d0) / 864e5) + 1);
@@ -3267,6 +3292,17 @@ function generateInsights(primaryYear, compareYear, scope){
   const typicalShift = median(known.map(perShift));               // the season's typical sales per shift
   const typicalShow = median([...s2.values()].map(g => g.total)); // and the typical show's sales
   const perShiftRow = ({ a, c }) => row(name(c.name), `${fmt$(perShift(a))} → ${fmt$(perShift(c))} / shift`, `${a.shifts} → ${c.shifts} shifts`, tone(perShift(c) - perShift(a)));
+
+  // Losing money: this season's shows where the reps' 37.5% did not cover the booth.
+  const costed = [...s2.values()].filter(g => g.total > 0 && takeHome(g.evs));
+  const losing = costed.map(g => ({ g, t: takeHome(g.evs) })).filter(x => x.t.net < 0)
+    .sort((x, z) => (x.t.perShift != null ? x.t.perShift : x.t.net) - (z.t.perShift != null ? z.t.perShift : z.t.net));
+  if (losing.length) add('decide', 'negative', `Losing money: ${losing.length} show${losing.length === 1 ? '' : 's'} cost the reps more than they made`,
+    `Reps keep ${REP_RATE_TXT} of sales and split the booth cost across the shifts.`,
+    sum(losing, x => -x.t.net), { rank: 1, more: Math.max(0, losing.length - TOP),
+      rows: losing.slice(0, TOP).map(({ g, t }) => row(name(g.name),
+        t.perShift != null ? `${fmtDelta$(t.perShift)} / shift` : `${fmtDelta$(t.net)} in all`,
+        `${kfmt(t.total)} sales · ${fmt$(t.cost)} booth${t.shifts ? ` · ${t.shifts} shift${t.shifts === 1 ? '' : 's'}` : ''} · break-even ${kfmt(t.breakEven)}`, 'dn')) });
 
   // Staffing: last season against this one, only where every running has a shift count.
   //   cut back   - at least 2 more shifts (+25%) and sales no better than +5%
@@ -3286,15 +3322,20 @@ function generateInsights(primaryYear, compareYear, scope){
     // A show that sold as much after being cut back is a "keep it lean", not a call to add someone
     // back (Coconino County Fair 2026: 8 -> 4 shifts and more sales).
     for (const { c } of lean) { const i = addOne.indexOf(c); if (i >= 0) addOne.splice(i, 1); }
+    // With a cost, a second rep is only worth it if both would still clear the booth with no extra
+    // sales at all: the reps' share of today's sales covers the cost, split over twice the shifts.
+    const clears = c => { const t = takeHome(c.evs); return !t || t.net > 0; };
+    for (let i = addOne.length - 1; i >= 0; i--) if (!clears(addOne[i])) addOne.splice(i, 1);
+    const twoRepTake = c => { const t = takeHome(c.evs); return t ? ` · ${fmt$(t.net / (2 * c.shifts))} each with two` : ''; };
     const s = n => n === 1 ? '' : 's';
     if (cut.length) add('decide', 'caution', `Cut back: ${cut.length} show${s(cut.length)} got more shifts but no more sales`, '',
-      sum(cut, x => x.a.total), { rank: 1, more: Math.max(0, cut.length - TOP),
+      sum(cut, x => x.a.total), { rank: 2, more: Math.max(0, cut.length - TOP),
         rows: cut.sort((x, z) => (z.c.shifts - z.a.shifts) - (x.c.shifts - x.a.shifts)).slice(0, TOP).map(perShiftRow) });
     if (addOne.length) add('decide', 'positive', `Room for a second rep: ${addOne.length} one-person show${s(addOne.length)} selling double a typical shift`,
-      `A typical ${Y} shift sells ${fmt$(typicalShift)}.`, sum(addOne, c => c.total), { rank: 2, more: Math.max(0, addOne.length - TOP),
-        rows: addOne.sort((x, z) => perShift(z) - perShift(x)).slice(0, TOP).map(c => row(name(c.name), `${fmt$(perShift(c))} / shift`, `one rep a day · ${c.shifts} shift${s(c.shifts)}`)) });
+      `A typical ${Y} shift sells ${fmt$(typicalShift)}.${hasCosts() ? ` Take-home with two reps assumes no extra sales.` : ''}`, sum(addOne, c => c.total), { rank: 3, more: Math.max(0, addOne.length - TOP),
+        rows: addOne.sort((x, z) => perShift(z) - perShift(x)).slice(0, TOP).map(c => row(name(c.name), `${fmt$(perShift(c))} / shift`, `one rep a day · ${c.shifts} shift${s(c.shifts)}${twoRepTake(c)}`)) });
     if (lean.length) add('decide', 'positive', `Keep it lean: ${lean.length} show${s(lean.length)} sold as much with fewer shifts`, '',
-      sum(lean, x => x.c.total), { rank: 3, more: Math.max(0, lean.length - TOP),
+      sum(lean, x => x.c.total), { rank: 4, more: Math.max(0, lean.length - TOP),
         rows: lean.sort((x, z) => (z.c.total - z.a.total) - (x.c.total - x.a.total)).slice(0, TOP).map(perShiftRow) });
   }
 
@@ -3313,20 +3354,23 @@ function generateInsights(primaryYear, compareYear, scope){
     if (falling.length) {
       falling.sort((x, z) => (z.a.total - z.c.total) - (x.a.total - x.c.total));
       add('decide', 'caution', `Reconsider: ${falling.length} show${falling.length === 1 ? '' : 's'} down two years running, now below a typical show`,
-        `${Y - 2} → ${Y - 1} → ${Y}${scopeNote}.`, sum(falling, f => f.a.total - f.c.total), { rank: 4, more: Math.max(0, falling.length - TOP),
+        `${Y - 2} → ${Y - 1} → ${Y}${scopeNote}.`, sum(falling, f => f.a.total - f.c.total), { rank: 5, more: Math.max(0, falling.length - TOP),
           rows: falling.slice(0, TOP).map(({ a, b, c }) => row(name(c.name), `${kfmt(a.total)} → ${kfmt(b.total)} → ${kfmt(c.total)}`,
             shiftsKnown(c) ? `${fmt$(perShift(c))} / shift` : '', 'dn')) });
     }
   }
 
   // Biggest story first in Why (which keeps its five biggest); What to decide keeps the
-  // meeting's order: chase, cut back, second rep, keep lean, reconsider.
+  // meeting's order: chase, losing money, cut back, second rep, keep lean, reconsider.
   const order = { track: 0, why: 1, decide: 2 };
   insights.sort((x, y) => order[x.section] - order[y.section]
     || (x.section === 'decide' ? (x.rank || 0) - (y.rank || 0) : y.impact - x.impact));
   let why = 0;
   const out = insights.filter(i => i.section !== 'why' || ++why <= 5);
-  if (known.length && out.some(i => i.rank >= 1 && i.rank <= 3)) out.footnote = `Staffing cards use the ${known.length} of ${s2.size} ${Y} shows with a shift count for every date.`;
+  const notes = [];
+  if (known.length && out.some(i => i.rank >= 2 && i.rank <= 4)) notes.push(`Staffing cards use the ${known.length} of ${s2.size} ${Y} shows with a shift count for every date.`);
+  if (costed.length) notes.push(`Take-home is ${REP_RATE_TXT} of sales minus the booth cost, for the ${costed.length} of ${s2.size} ${Y} shows with a cost.`);
+  if (notes.length) out.footnote = notes.join(' ');
   return out;
 }
 
@@ -5293,6 +5337,7 @@ function renderEvent(){
   const sortIcon = key => STATE.evSort === key ? '<span class="s-ind">▼</span>' : '<span class="s-ind">▽</span>';
   const sortCls = key => 'sortable' + (STATE.evSort === key ? ' sorted' : '');
   const lockNote = (tab === 'grew' || tab === 'declined');
+  const evCost = hasCosts();                // the take-home column waits for costs in data.json
 
   let html = `<thead><tr>
     <th class="${lockNote?'':sortCls('name')}" ${lockNote?'':'data-sort="name"'}>Event${lockNote?'':sortIcon('name')}</th>
@@ -5303,7 +5348,7 @@ function renderEvent(){
     <th class="r ${lockNote?'':sortCls('diff_pct')}" ${lockNote?'':'data-sort="diff_pct"'}>Δ %${lockNote?'':sortIcon('diff_pct')}</th>
     <th class="r">${STATE.evYearA} Ord</th>
     <th class="r">${STATE.evYearB} Ord</th>
-    <th class="r">Δ Ord</th>
+    <th class="r">Δ Ord</th>${evCost ? `<th class="r" title="What the reps kept per shift in ${STATE.evYearB}: ${REP_RATE_TXT} of sales minus the booth cost, split across the shifts">${STATE.evYearB} take-home / shift</th>` : ''}
   </tr></thead><tbody>`;
   if (rows.length === 0) {
     const why = STATE.evSearch ? `No events match “${escapeHtml(STATE.evSearch)}”${STATE.evCatFilter!=='all' ? ' in ' + escapeHtml(STATE.evCatFilter) : ''}.` : 'No events match these filters.';
@@ -5312,7 +5357,7 @@ function renderEvent(){
     </td></tr>`;
   }
   let rank = 0;
-  const EV_COLS = 10;                       // keep in step with the thead above
+  const EV_COLS = 10 + (evCost ? 1 : 0);    // keep in step with the thead above
   for (const r of rows) {
     rank++;
     const dCls = deltaClass(r.diff);
@@ -5344,6 +5389,7 @@ function renderEvent(){
       <td class="r">${r.oA ? fmtN(r.oA) : '<span class="dim">—</span>'}</td>
       <td class="r">${r.oB ? fmtN(r.oB) : '<span class="dim">—</span>'}</td>
       ${absDeltaCell(r.oB - r.oA, fmtDeltaN, (r.oA||0)===0 && (r.oB||0)===0)}
+      ${evCost ? takeHomeCell(r.evsB) : ''}
     </tr>`;
     if (rOpen) html += rosterPanelHtml(rst, EV_COLS);
   }
