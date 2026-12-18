@@ -617,6 +617,7 @@ nav.topnav.scrolled{box-shadow:0 .5px 0 var(--line-strong);}   /* hairline only 
 .insight-foot{color:var(--mut);font-size:12px;margin:12px 0 0;}
 .insight-group-h{color:var(--ink-2);text-transform:none;}
 .insight-card.wide{grid-column:1 / -1;}
+.insight-text br + .insight-basis{display:inline-block;margin-top:4px;font-size:12px;color:var(--faded);}
 /* Where the dollars went: diverging bars from a centre zero line */
 .ib{margin-top:10px;max-width:640px;}
 .ib-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 92px;align-items:center;gap:10px;padding:3px 0;font-size:13px;}
@@ -2324,6 +2325,28 @@ function priorBooking(eventNorm, beforeYear){
   return past.length ? Math.max(...past.map(e => e.year)) : null;
 }
 
+// Two spellings of one show's name on the sheets: the same words (also once spaces are dropped,
+// "Winter Fest" / "Winterfest"), or one name inside the other (namesAgree), also after the
+// family clean-up (season words, ordinals, Ave/Avenue).
+const squashName = n => String(n || '').replace(/[^a-z0-9]/g, '');
+function sameShowName(a, b){
+  if (!a || !b) return false;
+  if (namesAgree(a, b) || squashName(a) === squashName(b)) return true;
+  const fa = familyCanon(a), fb = familyCanon(b);
+  if (!fa || !fb) return false;
+  if (fa === fb) return true;
+  // One inside the other only on three words or more: "Arizona Wine Festival" cleans up to
+  // "festival wine", which sits inside every wine festival on the calendar.
+  const ta = fa.split(' '), tb = fb.split(' ');
+  return Math.min(ta.length, tb.length) >= 3 && namesAgree(fa, fb);
+}
+// A schedule name and any "(Formerly ...)" name it carries, each run through schedNorm.
+function bookingNames(name){
+  const out = [schedNorm(name)];
+  for (const m of String(name || '').matchAll(/\(\s*formerly\s+([^)]+)\)/gi)) out.push(schedNorm(m[1]));
+  return out.filter(Boolean);
+}
+
 // The newer season's $0 booking of a show that reads as "didn't return": it is
 // on the books (FallFest In the Park, 2026) but no sales have landed against it.
 function bookedWithoutSales(eventNorm, year, nearMonth){
@@ -2369,6 +2392,7 @@ function familyTokens(norm){
     if (!t || FAMILY_STOP.has(t)) continue;
     if (t.length > 4 && t.endsWith('s') && !t.endsWith('ss')) t = t.slice(0, -1);   // shows -> show
     if (t === 'expo') t = 'show';                               // the sheet calls one show both
+    if (t === 'ave') t = 'avenue';                              // 4th Ave / 4th Avenue Street Fair
     out.add(t);
   }
   return [...out].sort();
@@ -3209,12 +3233,137 @@ function generateInsights(primaryYear, compareYear, scope){
     const top = chase.slice(0, 5);
     add('decide', 'caution', `Chase: ${chase.length} show${chase.length === 1 ? ' was' : 's were'} staffed but ${chase.length === 1 ? 'has' : 'have'} no sales posted`,
       `${top.map(line).join(' · ')}${chase.length > top.length ? ` · and ${chase.length - top.length} more` : ''}. Ask who worked them whether orders were written, and under which event number.`,
-      sum(chase, c => c.prevTotal), { wide: true });
+      sum(chase, c => c.prevTotal), { wide: true, rank: 0 });
   }
 
-  // Biggest story first within each section; Why keeps its five biggest.
+  // ---- DECIDE, phase 2: rebook, reconsider, restaff. These read whole shows across seasons,
+  // keyed the way By Event pairs them (matchName), within the same like-for-like months.
+  const kfmt = v => Math.abs(v) >= 10000 ? `$${Math.round(v / 1000)}k` : Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(1)}k` : fmt$(v);
+  const showsBy = y => {
+    const out = new Map();
+    for (const e of insightEvents(eventsInScope(y, scope))) {
+      if (isSvc(e)) continue;
+      const k = matchName(e);
+      let g = out.get(k);
+      if (!g) out.set(k, g = { k, name: undatedName(e.eventDisplay) || e.eventDisplay, cat: e.category, total: 0, shifts: 0, gaps: 0, days: 0, months: new Set() });
+      g.total += e.total; g.months.add(e.month);
+      if (e.shifts > 0) g.shifts += e.shifts; else g.gaps++;
+      const d0 = new Date(e.startDate), d1 = new Date(e.endDate || e.startDate);
+      g.days += isNaN(d1 - d0) ? 1 : Math.max(1, Math.round((d1 - d0) / 864e5) + 1);
+    }
+    return out;
+  };
+  const Y = primaryYear;
+  const has = y => !!(STATE.byYear[y] && STATE.byYear[y].length);
+  const shiftsKnown = g => !!g && g.shifts > 0 && !g.gaps;      // every running of it has a shift count
+  const perShift = g => g.total / g.shifts;
+
+  // Rebook: the season's best shows against next season's Show Shift Schedule, in the months
+  // that schedule covers so far (the Jan-May sheet fills before the Sept-Feb one).
+  if (Y === STATE.years[STATE.years.length - 1]) {
+    const yearsMap = (STATE.schedule && STATE.schedule.years) || {};
+    const next = yearsMap[Y + 1] || yearsMap[String(Y + 1)] || [];
+    if (!next.length) {
+      add('decide', 'neutral', `Rebook: ${Y + 1} bookings aren't in the data yet`,
+        `The nightly pull reads the Show Shift Schedules through ${Y}. Once it reads ${Y + 1}'s, this lists your best ${Y} shows that are not yet booked for ${Y + 1}.`, 0, { rank: 1 });
+    } else {
+      const nm = b => Number(String(b.start).slice(5, 7)) - 1;
+      const covered = new Set(next.map(nm).filter(x => x >= 0));
+      const firstCovered = Math.min(...covered), lastCovered = Math.max(...covered);
+      const state = b => {                                       // booked > not yet > lost the spot
+        const st = String(b.status || '').toLowerCase();
+        return /^booked/.test(st) ? 3 : /full|cancel|no date/.test(st) ? 1 : 2;
+      };
+      const best = new Map();
+      for (const e of STATE.byYear[Y] || []) {
+        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e) || e.month < firstCovered || e.month > lastCovered) continue;
+        const k = matchName(e);
+        const g = best.get(k) || { k, name: undatedName(e.eventDisplay) || e.eventDisplay, total: 0, raws: [], months: new Set() };
+        g.total += e.total; g.raws.push(schedNorm(e.eventRaw)); g.months.add(e.month); best.set(k, g);
+      }
+      const notOn = [], notYet = [], lostSpot = [];
+      for (const g of best.values()) {
+        if (g.total < 3000) continue;
+        // A booking is this show if it is named for it (also as "(Formerly ...)" or spelled
+        // "Winter Fest" for "Winterfest") and falls within MONTH_DRIFT of when it ran, so
+        // Winter Carefree cannot vouch for Spring Carefree.
+        const hits = next.filter(b => [...g.months].some(mo => Math.abs(mo - nm(b)) <= MONTH_DRIFT)
+          && (matchName({ eventRaw: b.name, eventNorm: normalizeEventName(b.name), year: Y + 1, month: nm(b) }) === g.k
+            || bookingNames(b.name).some(n => g.raws.some(r => sameShowName(r, n)))));
+        if (!hits.length) { notOn.push(g); continue; }
+        const top = hits.reduce((x, z) => state(z) > state(x) ? z : x);
+        if (state(top) === 2) notYet.push({ ...g, status: String(top.status || 'no status').trim() });
+        else if (state(top) === 1) lostSpot.push({ ...g, status: String(top.status).trim() });
+      }
+      const list = (arr, withStatus) => arr.sort((x, z) => z.total - x.total).slice(0, 4)
+        .map(g => `<strong>${escapeHtml(g.name)}</strong> ${kfmt(g.total)}${withStatus ? ` (${escapeHtml(g.status.toLowerCase())})` : ''}`).join(', ')
+        + (arr.length > 4 ? `, and ${arr.length - 4} more` : '');
+      const parts = [
+        notOn.length ? `Not on the ${Y + 1} schedule: ${list(notOn)}.` : '',
+        notYet.length ? `On it, not booked yet: ${list(notYet, true)}.` : '',
+        lostSpot.length ? `Lost the spot: ${list(lostSpot, true)}.` : '',
+      ].filter(Boolean);
+      const n = notOn.length + notYet.length + lostSpot.length;
+      if (n) add('decide', 'caution', `Rebook: ${n} of your best ${Y} shows aren't booked for ${Y + 1} yet`,
+        `${parts.join('<br>')}<br><span class="insight-basis">Counts ${Y} shows of $3k or more from ${MONTH_NAMES[firstCovered]}–${MONTH_NAMES[lastCovered]}, the months the ${Y + 1} schedule covers so far.</span>`,
+        sum([...notOn, ...notYet, ...lostSpot], g => g.total), { rank: 1, wide: true });
+    }
+  }
+
+  // Reconsider: fell two seasons running, by at least a quarter and $2k in all.
+  if (has(Y - 1) && has(Y - 2)) {
+    const s0 = showsBy(Y - 2), s1 = showsBy(Y - 1), s2 = showsBy(Y);
+    const falling = [];
+    for (const [k, c] of s2) {
+      const a = s0.get(k), b = s1.get(k);
+      if (a && b && a.total > b.total && b.total > c.total && c.total <= a.total * 0.75 && a.total - c.total >= 2000) falling.push({ a, b, c });
+    }
+    if (falling.length) {
+      falling.sort((x, z) => (z.a.total - z.c.total) - (x.a.total - x.c.total));
+      const top = falling.slice(0, 5).map(({ a, b, c }) => `<strong>${escapeHtml(c.name)}</strong> ${kfmt(a.total)} → ${kfmt(b.total)} → ${kfmt(c.total)}${shiftsKnown(b) && shiftsKnown(c) ? ` (${fmt$(perShift(b))} → ${fmt$(perShift(c))} per shift)` : ''}`);
+      add('decide', 'caution', `Reconsider: ${falling.length} show${falling.length === 1 ? '' : 's'} fell two years running`,
+        `${Y - 2} → ${Y - 1} → ${Y}${scopeNote}: ${top.join(' · ')}${falling.length > 5 ? ` · and ${falling.length - 5} more` : ''}. Decide whether each still earns its weekend before it is rebooked.`,
+        sum(falling, f => f.a.total - f.c.total), { rank: 2 });
+    }
+  }
+
+  // Restaff: last season against this one, only where every running has a shift count.
+  //   cut back  - at least 2 more shifts (+25%) and sales no better than +5%
+  //   keep lean - at least 2 fewer shifts (-25%) and sales held within -5%
+  //   add a 2nd - one person a day, $3k+ in all, and twice the season's median sales per shift
+  if (has(Y - 1)) {
+    const s1 = showsBy(Y - 1), s2 = showsBy(Y);
+    const known = [...s2.values()].filter(shiftsKnown);
+    if (known.length) {
+      const per = known.map(perShift).sort((x, z) => x - z);
+      const median = per[Math.floor(per.length / 2)];
+      const cut = [], lean = [], addOne = [];
+      for (const c of known) {
+        const a = s1.get(c.k);
+        if (shiftsKnown(a)) {
+          if (c.shifts >= a.shifts + 2 && c.shifts >= a.shifts * 1.25 && c.total <= a.total * 1.05) cut.push({ a, c });
+          else if (c.shifts <= a.shifts - 2 && c.shifts <= a.shifts * 0.75 && c.total >= a.total * 0.95) lean.push({ a, c });
+        }
+        if (c.shifts / c.days <= 1.05 && c.total >= 3000 && perShift(c) >= 2 * median) addOne.push(c);
+      }
+      const shiftLine = ({ a, c }) => `<strong>${escapeHtml(c.name)}</strong> (${a.shifts} → ${c.shifts} shifts, ${fmt$(perShift(a))} → ${fmt$(perShift(c))} per shift)`;
+      const parts = [
+        cut.length ? `Cut back, more shifts didn't sell more: ${cut.sort((x, z) => (z.c.shifts - z.a.shifts) - (x.c.shifts - x.a.shifts)).slice(0, 3).map(shiftLine).join(', ')}.` : '',
+        lean.length ? `Keep it lean, fewer shifts sold as much: ${lean.sort((x, z) => (z.c.total - z.a.total) - (x.c.total - x.a.total)).slice(0, 3).map(shiftLine).join(', ')}.` : '',
+        addOne.length ? `Room for a second person, one rep a day selling twice the ${Y} median of ${fmt$(median)} per shift: ${addOne.sort((x, z) => perShift(z) - perShift(x)).slice(0, 3).map(c => `<strong>${escapeHtml(c.name)}</strong> (${fmt$(perShift(c))} per shift)`).join(', ')}${addOne.length > 3 ? `, and ${addOne.length - 3} more` : ''}.` : '',
+      ].filter(Boolean);
+      const n = cut.length + lean.length + addOne.length;
+      if (n) add('decide', 'neutral', `Restaff: ${n} show${n === 1 ? '' : 's'} to look at`,
+        `${parts.join('<br>')}<br><span class="insight-basis">Based on the ${known.length} of ${s2.size} ${Y} shows with a shift count for every date.</span>`,
+        sum(cut, x => x.a.total) + sum(addOne, c => c.total), { rank: 3, wide: true });
+    }
+  }
+
+  // Biggest story first in Why (which keeps its five biggest); What to decide keeps the
+  // meeting's order: chase, rebook, reconsider, restaff.
   const order = { track: 0, why: 1, decide: 2 };
-  insights.sort((x, y) => order[x.section] - order[y.section] || y.impact - x.impact);
+  insights.sort((x, y) => order[x.section] - order[y.section]
+    || (x.section === 'decide' ? (x.rank || 0) - (y.rank || 0) : y.impact - x.impact));
   let why = 0;
   return insights.filter(i => i.section !== 'why' || ++why <= 5);
 }
