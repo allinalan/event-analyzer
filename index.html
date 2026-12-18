@@ -611,13 +611,27 @@ nav.topnav.scrolled{box-shadow:0 .5px 0 var(--line-strong);}   /* hairline only 
 .insight-card[data-sev="caution"] .insight-ico{background:var(--warn-soft);color:var(--warn);}
 .insight-card[data-sev="neutral"] .insight-ico{background:var(--surface-3);color:var(--mut);}
 .insight-body{flex:1 1 auto;min-width:0;}
-.insight-title{font-weight:600;font-size:14px;color:var(--ink);letter-spacing:-.016em;line-height:20px;}
-.insight-text{font-size:13px;color:var(--mut);margin-top:2px;line-height:18px;}
+.insight-title{font-weight:600;font-size:15px;color:var(--ink);letter-spacing:-.016em;line-height:21px;}
+.insight-text{font-size:13.5px;color:var(--mut);margin-top:3px;line-height:19px;}
 .insight-text strong{color:var(--ink-2);font-weight:600;}
 .insight-foot{color:var(--mut);font-size:12px;margin:12px 0 0;}
 .insight-group-h{color:var(--ink-2);text-transform:none;}
 .insight-card.wide{grid-column:1 / -1;}
-.insight-text br + .insight-basis{display:inline-block;margin-top:4px;font-size:12px;color:var(--faded);}
+/* A card's list: name left, number right, one line each */
+.ir{list-style:none;margin:8px 0 0;padding:0;}
+.insight-card.wide .ir{max-width:760px;}            /* keep the number near its name */
+.ir li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 16px;padding:7px 0;border-top:1px solid var(--line);}
+.ir li:first-child{border-top:0;padding-top:2px;}
+.ir-name{font-size:14px;line-height:19px;color:var(--ink);font-weight:500;}
+.ir-sub{display:block;font-size:12.5px;line-height:17px;color:var(--mut);margin-top:1px;}
+.ir-val{font-size:14px;line-height:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+.ir-val.delta-up{color:var(--pos);}
+.ir-val.delta-dn{color:var(--neg);}
+.ir li.ir-more{display:block;font-size:13px;color:var(--mut);padding-bottom:0;}
+@media (max-width:640px){
+  .ir li{grid-template-columns:1fr;}
+  .ir-val{text-align:left;white-space:normal;}
+}
 /* Where the dollars went: diverging bars from a centre zero line */
 .ib{margin-top:10px;max-width:640px;}
 .ib-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 92px;align-items:center;gap:10px;padding:3px 0;font-size:13px;}
@@ -2325,28 +2339,6 @@ function priorBooking(eventNorm, beforeYear){
   return past.length ? Math.max(...past.map(e => e.year)) : null;
 }
 
-// Two spellings of one show's name on the sheets: the same words (also once spaces are dropped,
-// "Winter Fest" / "Winterfest"), or one name inside the other (namesAgree), also after the
-// family clean-up (season words, ordinals, Ave/Avenue).
-const squashName = n => String(n || '').replace(/[^a-z0-9]/g, '');
-function sameShowName(a, b){
-  if (!a || !b) return false;
-  if (namesAgree(a, b) || squashName(a) === squashName(b)) return true;
-  const fa = familyCanon(a), fb = familyCanon(b);
-  if (!fa || !fb) return false;
-  if (fa === fb) return true;
-  // One inside the other only on three words or more: "Arizona Wine Festival" cleans up to
-  // "festival wine", which sits inside every wine festival on the calendar.
-  const ta = fa.split(' '), tb = fb.split(' ');
-  return Math.min(ta.length, tb.length) >= 3 && namesAgree(fa, fb);
-}
-// A schedule name and any "(Formerly ...)" name it carries, each run through schedNorm.
-function bookingNames(name){
-  const out = [schedNorm(name)];
-  for (const m of String(name || '').matchAll(/\(\s*formerly\s+([^)]+)\)/gi)) out.push(schedNorm(m[1]));
-  return out.filter(Boolean);
-}
-
 // The newer season's $0 booking of a show that reads as "didn't return": it is
 // on the books (FallFest In the Park, 2026) but no sales have landed against it.
 function bookedWithoutSales(eventNorm, year, nearMonth){
@@ -3043,74 +3035,6 @@ function filterByCat(events){
   return events.filter(e => e.category === STATE.catFilter);
 }
 
-// ============================================
-// THE RSD SHOW SHIFT BOARD, READ LIVE (read only)
-// ============================================
-// What's booked for next season lives on the Show Shift Board (allinalan/rsd-show-shift-board,
-// Supabase), not in data.json: the nightly job only saves this season's booked rows. So the page
-// reads the board itself, the way reps do: the board's `events` table is public to read by design
-// (row-level security guards writes), and its address and public key come from the board's own
-// config.js on this same site, so nothing here holds a copy of a key and a new key is followed.
-// Only the fields below are asked for (no shifts, no contacts). It never writes. A read that fails
-// leaves Rebook on the saved schedule, and the card says the board was not read.
-//
-// Each board show has an id `YYYY-<base>`; the base stays with the show from year to year, and
-// `vcNumber` is the VectorConnect event it was booked under. So a sale is followed to its board
-// show by VC number, and from there to next season's entry by base, whatever either is called
-// (2026's "Prescott Fall Arts & Crafts Show" in VC is the board's FallFest In the Park).
-const BOARD_CONFIG_URL = '/rsd-show-shift-board/config.js';
-const BOARD = { state: 'idle', events: [], readAt: null, error: null };
-let BOARD_LOAD = null;
-const vcKey = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
-
-function loadBoard(){
-  if (BOARD_LOAD) return BOARD_LOAD;
-  BOARD.state = 'loading';
-  BOARD_LOAD = (async () => {
-    const cfgRes = await fetch(BOARD_CONFIG_URL, { cache: 'no-store' });
-    if (!cfgRes.ok) throw new Error(`the board's settings did not load (HTTP ${cfgRes.status})`);
-    const src = await cfgRes.text();
-    const url = (src.match(/supabaseUrl:\s*["']([^"']+)["']/) || [])[1];
-    const key = (src.match(/supabaseAnonKey:\s*["']([^"']+)["']/) || [])[1];
-    if (!url || !key) throw new Error('the board has no database settings');
-    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)) throw new Error('the board names an unexpected database address');
-    const cols = ['id', 'name:data->>name', 'start:data->>startDate', 'end:data->>endDate', 'weekend:data->>weekend',
-      'status:data->>status', 'vcNumber:data->>vcNumber', 'dead:data->>dead', 'neverWork:data->>neverWork',
-      'skipNext:data->>skipNext', 'cityState:data->>cityState'].join(',');
-    const rows = [];
-    for (let from = 0; ; from += 1000) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 12000);
-      let res;
-      try {
-        res = await fetch(`${url}/rest/v1/events?select=${encodeURIComponent(cols)}&order=id`, {
-          headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 999}` }, signal: ctl.signal, cache: 'no-store' });
-      } finally { clearTimeout(timer); }
-      if (!res.ok) throw new Error(`the board answered HTTP ${res.status}`);
-      const page = await res.json();
-      if (!Array.isArray(page)) throw new Error('the board sent something that is not a list of shows');
-      rows.push(...page);
-      if (page.length < 1000) break;
-    }
-    if (!rows.length) throw new Error('the board sent no shows');
-    const yes = v => v === true || v === 'true';
-    BOARD.events = rows.map(r => {
-      const m = /^(\d{4})-(.+)$/.exec(String(r.id || ''));
-      return m ? { id: r.id, year: Number(m[1]), base: m[2], name: String(r.name || '').trim(),
-        start: r.start || r.weekend || null, end: r.end || r.start || r.weekend || null, status: String(r.status || '').trim(),
-        vcNumber: vcKey(r.vcNumber), dead: yes(r.dead), neverWork: yes(r.neverWork), skipNext: yes(r.skipNext),
-        cityState: String(r.cityState || '').trim() } : null;
-    }).filter(Boolean);
-    BOARD.state = 'ok'; BOARD.readAt = new Date(); BOARD.error = null;
-    return BOARD;
-  })().catch(err => {
-    BOARD.state = 'error'; BOARD.events = []; BOARD.error = (err && err.name === 'AbortError') ? 'the board did not answer in time' : (err && err.message) || String(err);
-    console.warn('Show Shift Board not read:', err);
-    return BOARD;
-  });
-  return BOARD_LOAD;
-}
-
 // =================================================
 // AUTO INSIGHTS — rule-based analysis of the data
 // =================================================
@@ -3132,10 +3056,13 @@ function insightEvents(events){ return events.filter(e => !isExcludedFromInsight
 //   track  - are we on track? (the headline, and where the dollars went)
 //   why    - what moved it (ranked by dollar impact, one card per story)
 //   decide - what needs a call or a chase
-// Every card carries `impact` (dollars) so a section lists its biggest story first.
+// Read at a glance, not like a book (Alan, 2026-12-18): every card is a headline, at most one
+// short line under it, and `rows` - name on the left, the number on the right - never a paragraph.
+// Every card carries `impact` (dollars) so Why lists its biggest story first.
 function generateInsights(primaryYear, compareYear, scope){
   const insights = [];
   const add = (section, sev, title, text, impact, extra) => insights.push({ section, sev, title, text, impact: Math.abs(impact || 0), ...(extra || {}) });
+  const row = (name, val, sub, tone) => ({ name, val, sub: sub || '', tone: tone || '' });
   const primEvs = insightEvents(eventsInScope(primaryYear, scope));
   const compEvs = insightEvents(eventsInScope(compareYear, scope));
   const tP = totalsFor(primEvs);
@@ -3150,6 +3077,11 @@ function generateInsights(primaryYear, compareYear, scope){
     return insights;
   }
   const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const kfmt = v => Math.abs(v) >= 10000 ? `$${Math.round(v / 1000)}k` : Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(1)}k` : fmt$(v);
+  const kdelta = v => (v < 0 ? '-' : '+') + kfmt(Math.abs(v));
+  const pctAbs = v => `${(Math.abs(v) * 100).toFixed(1)}%`;   // "down 3.3%", not "down -3.3%"
+  const tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
+  const name = s => escapeHtml(s);
 
   // ---- TRACK: the headline, and the bridge from one season to the other.
   // Service events are blitzes whose months and venues move, so (as on By Event) they are
@@ -3164,7 +3096,6 @@ function generateInsights(primaryYear, compareYear, scope){
 
   const pctCpo = (tP.cpo - tC.cpo) / tC.cpo;
   const dirSev = pctCpo > 0.02 ? 'positive' : pctCpo < -0.02 ? 'negative' : 'neutral';
-  const pctAbs = v => `${(Math.abs(v) * 100).toFixed(1)}%`;   // "down 3.3%", not "down -3.3%"
   const dir = pctCpo > 0.02 ? `up <strong>${pctAbs(pctCpo)}</strong>` : pctCpo < -0.02 ? `down <strong>${pctAbs(pctCpo)}</strong>` : `about even (${fmtPct(pctCpo)})`;
   const scopeNote = scope.isPartial && scope.months ? ` through ${MONTH_NAMES[scope.months[scope.months.length - 1]]}` : '';
   add('track', dirSev, `${primaryYear} is ${dir} on ${compareYear}${scopeNote}`,
@@ -3176,7 +3107,8 @@ function generateInsights(primaryYear, compareYear, scope){
       { lbl: `Service events (by volume)`, v: svc },
     ] });
 
-  // ---- WHY 1: shows that kept running vs turnover in the calendar.
+  // ---- WHY 1: shows that kept running vs turnover in the calendar. The bridge above has the
+  // totals, so this card names the shows behind them.
   const churn = added - lost;
   const topBy = (arr, f) => arr.length ? [...arr].sort((x, y) => f(y) - f(x))[0] : null;
   const BOOKABLE = new Set(['Elite', 'Key', 'Traditional']);
@@ -3187,20 +3119,23 @@ function generateInsights(primaryYear, compareYear, scope){
   const lostByCat = {};
   for (const o of m.lostOnes) lostByCat[o.category] = (lostByCat[o.category] || 0) + o.total;
   const lostCat = Object.entries(lostByCat).sort((a, b) => b[1] - a[1])[0];
-  const notReached = scope.isPartial ? ' Shows not worked again include any booked later in the season.' : '';
-  const churnText = `${m.newOnes.length} new or returning shows brought ${fmt$(added)}${leadNew && leadNew.total >= 2000 ? ` (best brand-new: ${escapeHtml(leadNew.eventDisplay)}, ${fmt$(leadNew.total)})` : ''}; `
-    + `${m.lostOnes.length} not worked again had done ${fmt$(lost)}${lostCat && lost ? ` (${fmt$(lostCat[1])} of it ${lostCat[0]}${leadLost ? `; biggest: ${escapeHtml(leadLost.eventDisplay)}, ${fmt$(leadLost.total)}` : ''})` : ''}.${notReached}`;
+  const churnRows = [
+    leadNew && leadNew.total >= 2000 ? row(name(leadNew.eventDisplay), kfmt(leadNew.total), 'best brand-new show') : null,
+    leadLost ? row(name(leadLost.eventDisplay), kfmt(leadLost.total), `biggest show not worked again in ${primaryYear}`) : null,
+    lostCat && lost ? row(lostCat[0], `${kfmt(lostCat[1])} of ${kfmt(lost)}`, 'share of the shows not worked again') : null,
+  ].filter(Boolean);
   if (Math.abs(churn) >= Math.abs(same)) {
     add('why', churn < 0 ? 'negative' : 'positive',
       churn < 0 ? `The gap is the calendar, not weaker shows` : `Growth came from new shows on the calendar`,
-      `Shows worked both years moved ${fmtDelta$(same)} (${m.matched.length} shows). ${churnText}`, churn);
+      `Shows worked both years: ${kdelta(same)}. ${churn < 0 ? `Not worked again outweighed new by ${kfmt(-churn)}.` : `New shows outweighed the ones not worked again by ${kfmt(churn)}.`}${scope.isPartial ? ' Some may still be booked later this season.' : ''}`,
+      churn, { rows: churnRows });
   } else {
     add('why', same < 0 ? 'negative' : 'positive',
-      same < 0 ? `Shows worked both years slipped ${fmt$(-same)}` : `Shows worked both years grew ${fmt$(same)}`,
-      `${m.matched.length} shows ran in both seasons. Calendar turnover netted ${fmtDelta$(churn)}: ${churnText}`, same);
+      same < 0 ? `Shows worked both years slipped ${kfmt(-same)}` : `Shows worked both years grew ${kfmt(same)}`,
+      `${m.matched.length} shows ran both seasons. Calendar turnover: ${kdelta(churn)}.`, same, { rows: churnRows });
   }
 
-  // ---- WHY 2: categories, one card for the leaders and laggards together.
+  // ---- WHY 2: categories, leaders and laggards in one list.
   const aggP = aggByCategory(primEvs), aggC = aggByCategory(compEvs);
   const catChanges = [];
   for (const cat of CAT_ORDER) {
@@ -3211,18 +3146,18 @@ function generateInsights(primaryYear, compareYear, scope){
   const gainers = catChanges.filter(c => c.diff > 0).sort((x, y) => y.diff - x.diff).slice(0, 2);
   const decliners = catChanges.filter(c => c.diff < 0).sort((x, y) => x.diff - y.diff).slice(0, 2);
   if (gainers.length || decliners.length) {
-    const line = c => `<strong>${c.cat}</strong> ${fmtDelta$(c.diff)}${c.pct == null ? '' : ` (${fmtPct(c.pct)})`}`;
     const title = gainers.length && decliners.length
         ? (gainers[0].diff >= -decliners[0].diff ? `${gainers[0].cat} carried it; ${decliners[0].cat} held it back` : `${decliners[0].cat} held it back; ${gainers[0].cat} grew`)
       : gainers.length ? `${gainers.map(c => c.cat).join(' and ')} led the gains` : `${decliners.map(c => c.cat).join(' and ')} drove the decline`;
-    let text = [gainers.length ? `Up: ${gainers.map(line).join(', ')}.` : '', decliners.length ? `Down: ${decliners.map(line).join(', ')}.` : ''].filter(Boolean).join(' ');
+    let note = '';
     const g = gainers[0];
     if (g && aggP[g.cat] && aggC[g.cat] && aggP[g.cat].orders >= 5 && aggC[g.cat].orders >= 5) {
       const avA = aggP[g.cat].cpo / aggP[g.cat].orders, avB = aggC[g.cat].cpo / aggC[g.cat].orders;
-      if (Math.abs(avA - avB) / avB > 0.10) text += ` ${g.cat}'s average order went ${fmt$(avB)} → ${fmt$(avA)}.`;
+      if (Math.abs(avA - avB) / avB > 0.10) note = `${g.cat}'s average order: ${fmt$(avB)} → ${fmt$(avA)}.`;
     }
     const big = [...gainers, ...decliners].sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0];
-    add('why', big.diff < 0 ? 'negative' : 'positive', title, text, big.diff);
+    add('why', big.diff < 0 ? 'negative' : 'positive', title, note, big.diff,
+      { rows: [...gainers, ...decliners].map(c => row(c.cat, kdelta(c.diff), c.pct == null ? '' : fmtPct(c.pct), tone(c.diff))) });
   }
 
   // ---- WHY 3: orders vs average order, and whether a ticket change is the show mix or real.
@@ -3242,37 +3177,40 @@ function generateInsights(primaryYear, compareYear, scope){
       const lift = (sP - sC) * (vC - tC.avg);   // the category whose share moved the average most
       if (!shiftCat || Math.abs(lift) > Math.abs(shiftCat.lift)) shiftCat = { cat, sP, sC, vC, lift };
     }
-    const ordTxt = `Orders ${fmtN(tC.orders)} → ${fmtN(tP.orders)} (${fmtPct(pctOrd)}); average order ${fmt$(tC.avg)} → ${fmt$(tP.avg)} (${fmtPct(pctAvg)}).`;
+    const rows = [
+      row('Orders', `${fmtN(tC.orders)} → ${fmtN(tP.orders)}`, fmtPct(pctOrd), tone(pctOrd)),
+      row('Average order', `${fmt$(tC.avg)} → ${fmt$(tP.avg)}`, fmtPct(pctAvg), tone(pctAvg)),
+    ];
     if (Math.abs(pctAvg) >= 0.05) {
       const mostlyMix = Math.abs(mix) > Math.abs(rate);
       const up = pctAvg > 0;
-      const mixTxt = shiftCat ? ` ${shiftCat.cat} went from ${Math.round(shiftCat.sC * 100)}% to ${Math.round(shiftCat.sP * 100)}% of orders, at ${fmt$(shiftCat.vC)} a ticket.` : '';
       add('why', up ? (mostlyMix ? 'neutral' : 'positive') : 'caution',
         `Average order ${up ? 'up' : 'down'} ${pctAbs(pctAvg)}: mostly ${mostlyMix ? 'the show mix' : 'real, at the same kinds of shows'}`,
-        `${ordTxt} Of the ${fmtDelta$(tP.avg - tC.avg)} per order, ${fmtDelta$(mix)} is mix and ${fmtDelta$(rate)} is bigger or smaller tickets at the same kind of show.${mostlyMix ? mixTxt : ''}`,
-        (tP.avg - tC.avg) * tP.orders);
+        mostlyMix
+          ? `${fmtDelta$(mix)} of the ${fmtDelta$(tP.avg - tC.avg)} per order is the mix${shiftCat ? `: ${shiftCat.cat} went from ${Math.round(shiftCat.sC * 100)}% to ${Math.round(shiftCat.sP * 100)}% of orders` : ''}.`
+          : `${fmtDelta$(rate)} of the ${fmtDelta$(tP.avg - tC.avg)} per order is ${up ? 'bigger' : 'smaller'} tickets at the same kind of show.`,
+        (tP.avg - tC.avg) * tP.orders, { rows });
     } else {
-      add('why', pctOrd > 0 ? 'positive' : 'caution', `Orders ${pctOrd > 0 ? 'up' : 'down'} ${pctAbs(pctOrd)} at a steady ticket size`, ordTxt, (tP.orders - tC.orders) * tC.avg);
+      add('why', pctOrd > 0 ? 'positive' : 'caution', `Orders ${pctOrd > 0 ? 'up' : 'down'} ${pctAbs(pctOrd)} at a steady ticket size`, '', (tP.orders - tC.orders) * tC.avg, { rows });
     }
   }
 
   // ---- WHY 4-5: the show that grew most and the one that fell most, with staffing when the
   // shift board has it for both seasons (about half the events do).
-  const staffing = (a, b) => {
+  const showRows = (a, b) => {
+    const out = [row('Sales', `${kfmt(a.total)} → ${kfmt(b.total)}`, fmtPct((b.total - a.total) / a.total), tone(b.total - a.total))];
     const sA = sum(a.events, e => e.shifts || 0), sB = sum(b.events, e => e.shifts || 0);
-    if (!sA || !sB) return '';
-    const rA = sum(a.events, e => e.reps || 0), rB = sum(b.events, e => e.reps || 0);
-    const who = sA === sB ? `Same ${sA} shifts${rA && rA === rB ? ` and ${rA} reps` : ''}` : `${sA} → ${sB} shifts`;
-    return ` ${who}, ${fmtN(a.orders)} → ${fmtN(b.orders)} orders: ${fmt$(a.total / sA)} → ${fmt$(b.total / sB)} per shift.`;
+    if (sA && sB) {
+      const rA = sum(a.events, e => e.reps || 0), rB = sum(b.events, e => e.reps || 0);
+      out.push(row('Per shift', `${fmt$(a.total / sA)} → ${fmt$(b.total / sB)}`,
+        sA === sB ? `same ${sA} shifts${rA && rA === rB ? `, ${rA} reps` : ''}` : `${sA} → ${sB} shifts`, tone(b.total / sB - a.total / sA)));
+    }
+    return out;
   };
   const grew = topBy(m.matched.filter(x => x.a.total > 0 && x.b.total > x.a.total), x => x.b.total - x.a.total);
-  if (grew) add('why', 'positive', `Biggest grower: ${escapeHtml(grew.b.eventDisplay)}`,
-    `${fmt$(grew.a.total)} → ${fmt$(grew.b.total)} (${fmtDelta$(grew.b.total - grew.a.total)}, ${fmtPct((grew.b.total - grew.a.total) / grew.a.total)}).${staffing(grew.a, grew.b)}`,
-    grew.b.total - grew.a.total);
+  if (grew) add('why', 'positive', `Biggest grower: ${name(grew.b.eventDisplay)}`, '', grew.b.total - grew.a.total, { rows: showRows(grew.a, grew.b) });
   const fell = topBy(m.matched.filter(x => x.a.total > 0 && x.b.total < x.a.total), x => x.a.total - x.b.total);
-  if (fell) add('why', 'negative', `Biggest drop: ${escapeHtml(fell.b.eventDisplay)}`,
-    `${fmt$(fell.a.total)} → ${fmt$(fell.b.total)} (${fmtDelta$(fell.b.total - fell.a.total)}, ${fmtPct((fell.b.total - fell.a.total) / fell.a.total)}).${staffing(fell.a, fell.b)} Worth a postmortem before rebooking.`,
-    fell.b.total - fell.a.total);
+  if (fell) add('why', 'negative', `Biggest drop: ${name(fell.b.eventDisplay)}`, '', fell.b.total - fell.a.total, { rows: showRows(fell.a, fell.b) });
 
   // ---- DECIDE: chase. A booking in a month the season has already reached, with $0 and no
   // orders, that someone was on shift for, is a missing report or orders filed under another
@@ -3290,31 +3228,29 @@ function generateInsights(primaryYear, compareYear, scope){
     const prevEvs = prev ? STATE.events.filter(x => x.year === prev.year && !didNotRun(x) && eventFamily(x.eventNorm) === fam && Math.abs(x.month - e.month) <= MONTH_DRIFT) : [];
     chase.push({ e, prev, prevTotal: sum(prevEvs, x => x.total), prevName: prevEvs.length ? prevEvs[0].eventDisplay : null });
   }
+  const TOP = 6;
   if (chase.length) {
     chase.sort((x, y) => y.prevTotal - x.prevTotal || (y.e.shifts || 0) - (x.e.shifts || 0));
     const day = e => `${MONTH_NAMES[e.month]} ${Number(String(e.startDate).slice(8, 10))}`;
-    const line = c => {
-      const shown = c.prevName && familyCanon(c.prevName) !== familyCanon(c.e.eventDisplay) ? `${escapeHtml(c.prevName)} (${day(c.e)}, booked as “${escapeHtml(c.e.eventDisplay)}”)` : `${escapeHtml(c.e.eventDisplay)} (${day(c.e)})`;
-      const why = [`${c.e.shifts} shift${c.e.shifts === 1 ? '' : 's'} worked`, c.prev ? `did ${fmt$(c.prevTotal)} in ${c.prev.year}` : 'first year'].join(', ');
-      return `<strong>${shown}</strong>: ${why}`;
-    };
-    const top = chase.slice(0, 5);
+    const renamed = c => c.prevName && familyCanon(c.prevName) !== familyCanon(c.e.eventDisplay);
     add('decide', 'caution', `Chase: ${chase.length} show${chase.length === 1 ? ' was' : 's were'} staffed but ${chase.length === 1 ? 'has' : 'have'} no sales posted`,
-      `${top.map(line).join(' · ')}${chase.length > top.length ? ` · and ${chase.length - top.length} more` : ''}. Ask who worked them whether orders were written, and under which event number.`,
-      sum(chase, c => c.prevTotal), { wide: true, rank: 0 });
+      `Ask who worked them if orders were written, and under which event number.`,
+      sum(chase, c => c.prevTotal), { wide: true, rank: 0, more: Math.max(0, chase.length - TOP),
+        rows: chase.slice(0, TOP).map(c => row(name(renamed(c) ? c.prevName : c.e.eventDisplay),
+          c.prev ? `${kfmt(c.prevTotal)} in ${c.prev.year}` : 'first year',
+          [day(c.e), `${c.e.shifts} shift${c.e.shifts === 1 ? '' : 's'} worked`, renamed(c) ? `booked as “${name(c.e.eventDisplay)}”` : ''].filter(Boolean).join(' · '))) });
   }
 
-  // ---- DECIDE, phase 2: rebook, reconsider, restaff. These read whole shows across seasons,
-  // keyed the way By Event pairs them (matchName), within the same like-for-like months.
-  const kfmt = v => Math.abs(v) >= 10000 ? `$${Math.round(v / 1000)}k` : Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(1)}k` : fmt$(v);
+  // ---- DECIDE: staffing and shows that keep sliding. Whole shows across seasons, keyed the way
+  // By Event pairs them (matchName), within the same like-for-like months.
   const showsBy = y => {
     const out = new Map();
     for (const e of insightEvents(eventsInScope(y, scope))) {
       if (isSvc(e)) continue;
       const k = matchName(e);
       let g = out.get(k);
-      if (!g) out.set(k, g = { k, name: undatedName(e.eventDisplay) || e.eventDisplay, cat: e.category, total: 0, shifts: 0, gaps: 0, days: 0, months: new Set() });
-      g.total += e.total; g.months.add(e.month);
+      if (!g) out.set(k, g = { k, name: undatedName(e.eventDisplay) || e.eventDisplay, cat: e.category, total: 0, shifts: 0, gaps: 0, days: 0 });
+      g.total += e.total;
       if (e.shifts > 0) g.shifts += e.shifts; else g.gaps++;
       const d0 = new Date(e.startDate), d1 = new Date(e.endDate || e.startDate);
       g.days += isNaN(d1 - d0) ? 1 : Math.max(1, Math.round((d1 - d0) / 864e5) + 1);
@@ -3325,176 +3261,73 @@ function generateInsights(primaryYear, compareYear, scope){
   const has = y => !!(STATE.byYear[y] && STATE.byYear[y].length);
   const shiftsKnown = g => !!g && g.shifts > 0 && !g.gaps;      // every running of it has a shift count
   const perShift = g => g.total / g.shifts;
+  const median = arr => { const s = [...arr].sort((x, z) => x - z); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+  const s2 = showsBy(Y);
+  const known = [...s2.values()].filter(shiftsKnown);
+  const typicalShift = median(known.map(perShift));               // the season's typical sales per shift
+  const typicalShow = median([...s2.values()].map(g => g.total)); // and the typical show's sales
+  const perShiftRow = ({ a, c }) => row(name(c.name), `${fmt$(perShift(a))} → ${fmt$(perShift(c))} / shift`, `${a.shifts} → ${c.shifts} shifts`, tone(perShift(c) - perShift(a)));
 
-  // Rebook: the season's best shows against next season's bookings, in the months those cover so
-  // far. Next season comes from the Show Shift Board, read live (BOARD); if the board could not
-  // be read, from the schedule data.json saved, which only some seasons carry.
-  if (Y === STATE.years[STATE.years.length - 1]) {
-    const yearsMap = (STATE.schedule && STATE.schedule.years) || {};
-    const boardNext = BOARD.state === 'ok' ? BOARD.events.filter(b => b.year === Y + 1 && b.start) : [];
-    const fromBoard = boardNext.length > 0;
-    const next = fromBoard ? boardNext : (yearsMap[Y + 1] || yearsMap[String(Y + 1)] || []);
-    const boardNote = BOARD.state === 'error' ? ` The Show Shift Board couldn't be read (${escapeHtml(BOARD.error)}); reload to try again.` : '';
-    if (!next.length) {
-      if (BOARD.state === 'idle' || BOARD.state === 'loading') {
-        add('decide', 'neutral', `Rebook: reading ${Y + 1} bookings from the Show Shift Board…`, `This card fills in once the board answers.`, 0, { rank: 1 });
-      } else {
-        add('decide', 'neutral', `Rebook: no ${Y + 1} bookings to check against`,
-          `${BOARD.state === 'ok' ? `The Show Shift Board has no ${Y + 1} shows yet, and the saved data has no ${Y + 1} schedule.` : `The saved data has no ${Y + 1} schedule.`}${boardNote}`, 0, { rank: 1 });
+  // Staffing: last season against this one, only where every running has a shift count.
+  //   cut back   - at least 2 more shifts (+25%) and sales no better than +5%
+  //   second rep - one person a day, $3k+ in all, and twice the season's typical sales per shift
+  //   keep lean  - at least 2 fewer shifts (-25%) and sales held within -5%
+  if (has(Y - 1) && known.length) {
+    const s1 = showsBy(Y - 1);
+    const cut = [], lean = [], addOne = [];
+    for (const c of known) {
+      const a = s1.get(c.k);
+      if (shiftsKnown(a)) {
+        if (c.shifts >= a.shifts + 2 && c.shifts >= a.shifts * 1.25 && c.total <= a.total * 1.05) cut.push({ a, c });
+        else if (c.shifts <= a.shifts - 2 && c.shifts <= a.shifts * 0.75 && c.total >= a.total * 0.95) lean.push({ a, c });
       }
-    } else {
-      const nm = b => Number(String(b.start).slice(5, 7)) - 1;
-      // A month counts as covered once next season has 3 or more shows in it: one stray October
-      // booking must not make June to October look booked-up.
-      const perMonth = new Map();
-      for (const b of next) { const mo = nm(b); if (mo >= 0 && mo <= 11) perMonth.set(mo, (perMonth.get(mo) || 0) + 1); }
-      const covered = new Set([...perMonth].filter(([, n]) => n >= 3).map(([mo]) => mo));
-      const monthsText = (() => {                                // "Jan–May, Oct–Nov"
-        const ms = [...covered].sort((x, z) => x - z), runs = [];
-        for (const mo of ms) { const r = runs[runs.length - 1]; if (r && mo === r[1] + 1) r[1] = mo; else runs.push([mo, mo]); }
-        return runs.map(([x, z]) => x === z ? MONTH_NAMES[x] : `${MONTH_NAMES[x]}–${MONTH_NAMES[z]}`).join(', ');
-      })();
-      const state = b => {                                       // booked > not yet > lost the spot
-        if (b.dead) return 1;
-        const st = String(b.status || '').toLowerCase();
-        return /^booked/.test(st) ? 3 : /full|cancel|no date/.test(st) ? 1 : 2;
-      };
-      const SHORT = { 'booking request needed': 'request needed', 'booking request submitted': 'request sent',
-        'ok to book - need contract': 'need contract', 'pending promoter acceptance': 'pending promoter' };
-      const statusWord = b => { const s = b.dead ? 'cancelled' : String(b.status || 'no status').trim().toLowerCase(); return SHORT[s] || s; };
-      // VC number -> the board show it was booked under, this season.
-      const boardByVc = new Map();
-      if (BOARD.state === 'ok') for (const b of BOARD.events) if (b.year === Y && b.vcNumber) boardByVc.set(b.vcNumber, b);
-      const runningsOf = new Map();                              // show -> its months this season
-      for (const e of STATE.byYear[Y] || []) {
-        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e)) continue;
-        const k = matchName(e);
-        (runningsOf.get(k) || runningsOf.set(k, new Set()).get(k)).add(e.month);
-      }
-      // Months within MONTH_DRIFT of each other are one running; a wider gap starts the next.
-      const runningOf = (k, mo) => {
-        const ms = [...runningsOf.get(k)].sort((x, z) => x - z);
-        let start = ms[0];
-        for (let i = 1; i < ms.length && ms[i] <= mo; i++) if (ms[i] - ms[i - 1] > MONTH_DRIFT) start = ms[i];
-        return { start, many: ms[ms.length - 1] - ms[0] > MONTH_DRIFT };
-      };
-      const best = new Map();
-      for (const e of STATE.byYear[Y] || []) {
-        if (!BOOKABLE.has(e.category) || isExcludedFromInsights(e) || !covered.has(e.month)) continue;
-        const run = runningOf(matchName(e), e.month);
-        const k = matchName(e), key = `${k}|${run.start}`;
-        const label = (undatedName(e.eventDisplay) || e.eventDisplay) + (run.many ? ` (${MONTH_NAMES[run.start]})` : '');
-        const g = best.get(key) || { k, name: label, total: 0, raws: [], months: new Set(), shows: new Map() };
-        g.total += e.total; g.raws.push(schedNorm(e.eventRaw)); g.months.add(e.month);
-        const bs = boardByVc.get(vcKey(e.eventId || eventIdOf(e)));
-        if (bs) g.shows.set(bs.base, bs);
-        best.set(key, g);
-      }
-      // Two rows with one name (the Maricopa Home & Garden Show runs in January and October) say
-      // which month they are.
-      const nameCount = new Map();
-      for (const g of best.values()) nameCount.set(g.name, (nameCount.get(g.name) || 0) + 1);
-      for (const g of best.values()) if (nameCount.get(g.name) > 1) g.name += ` (${MONTH_NAMES[Math.min(...g.months)]})`;
-      const notOn = [], notYet = [], lostSpot = [], passed = [];
-      let byId = 0;
-      for (const g of best.values()) {
-        if (g.total < 3000) continue;
-        // Already decided on the board: never work it again, or skip next season.
-        const no = [...g.shows.values()].find(s => s.neverWork || s.skipNext);
-        if (no) { passed.push({ ...g, status: no.neverWork ? 'never work again' : 'skip next season' }); continue; }
-        // The same board show next season, by its base: exact, whatever either season calls it.
-        let hits = fromBoard ? next.filter(b => g.shows.has(b.base)) : [];
-        if (hits.length) byId++;
-        // Otherwise by name: named for it (also as "(Formerly ...)" or "Winter Fest" for "Winterfest")
-        // and within MONTH_DRIFT of when it ran, so Winter Carefree cannot vouch for Spring Carefree.
-        if (!hits.length) hits = next.filter(b => [...g.months].some(mo => Math.abs(mo - nm(b)) <= MONTH_DRIFT)
-          && (matchName({ eventRaw: b.name, eventNorm: normalizeEventName(b.name), year: Y + 1, month: nm(b) }) === g.k
-            || bookingNames(b.name).some(n => g.raws.some(r => sameShowName(r, n)))));
-        if (!hits.length) { notOn.push(g); continue; }
-        const top = hits.reduce((x, z) => state(z) > state(x) ? z : x);
-        if (state(top) === 2) notYet.push({ ...g, status: statusWord(top) });
-        else if (state(top) === 1) lostSpot.push({ ...g, status: statusWord(top) });
-      }
-      const list = (arr, withStatus) => arr.sort((x, z) => z.total - x.total).slice(0, 4)
-        .map(g => `<strong>${escapeHtml(g.name)}</strong> ${kfmt(g.total)}${withStatus ? ` (${escapeHtml(g.status)})` : ''}`).join(', ')
-        + (arr.length > 4 ? `, and ${arr.length - 4} more` : '');
-      const where = fromBoard ? 'the board' : `the ${Y + 1} schedule`;
-      const parts = [
-        notOn.length ? `Not on ${where} for ${Y + 1}: ${list(notOn)}.` : '',
-        notYet.length ? `On it, not booked yet: ${list(notYet, true)}.` : '',
-        lostSpot.length ? `Lost the spot: ${list(lostSpot, true)}.` : '',
-        passed.length ? `Already passed on: ${list(passed, true)}.` : '',
-      ].filter(Boolean);
-      const readAt = BOARD.readAt ? BOARD.readAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
-      const savedOn = STATE.schedule && STATE.schedule.pulledAt ? String(STATE.schedule.pulledAt).slice(0, 10) : '';
-      const source = fromBoard
-        ? `From the Show Shift Board, read at ${readAt}${byId ? ` (${byId} matched by the board's own link to the VectorConnect event, the rest by name)` : ''}.`
-        : `From the schedule saved${savedOn ? ` ${savedOn}` : ''}.${boardNote}`;
-      const n = notOn.length + notYet.length + lostSpot.length;
-      if (n) add('decide', 'caution', `Rebook: ${n} of your best ${Y} shows aren't booked for ${Y + 1} yet`,
-        `${parts.join('<br>')}<br><span class="insight-basis">Counts ${Y} shows of $3k or more in ${monthsText}, the months ${where} covers for ${Y + 1} so far. ${source}</span>`,
-        sum([...notOn, ...notYet, ...lostSpot], g => g.total), { rank: 1, wide: true });
-      else add('decide', 'positive', `Rebook: your best ${Y} shows in ${monthsText} are booked for ${Y + 1}`,
-        `${passed.length ? `${parts.join('<br>')}<br>` : ''}<span class="insight-basis">${source}</span>`, 0, { rank: 1 });
+      if (c.shifts / c.days <= 1.05 && c.total >= 3000 && perShift(c) >= 2 * typicalShift) addOne.push(c);
     }
+    // A show that sold as much after being cut back is a "keep it lean", not a call to add someone
+    // back (Coconino County Fair 2026: 8 -> 4 shifts and more sales).
+    for (const { c } of lean) { const i = addOne.indexOf(c); if (i >= 0) addOne.splice(i, 1); }
+    const s = n => n === 1 ? '' : 's';
+    if (cut.length) add('decide', 'caution', `Cut back: ${cut.length} show${s(cut.length)} got more shifts but no more sales`, '',
+      sum(cut, x => x.a.total), { rank: 1, more: Math.max(0, cut.length - TOP),
+        rows: cut.sort((x, z) => (z.c.shifts - z.a.shifts) - (x.c.shifts - x.a.shifts)).slice(0, TOP).map(perShiftRow) });
+    if (addOne.length) add('decide', 'positive', `Room for a second rep: ${addOne.length} one-person show${s(addOne.length)} selling double a typical shift`,
+      `A typical ${Y} shift sells ${fmt$(typicalShift)}.`, sum(addOne, c => c.total), { rank: 2, more: Math.max(0, addOne.length - TOP),
+        rows: addOne.sort((x, z) => perShift(z) - perShift(x)).slice(0, TOP).map(c => row(name(c.name), `${fmt$(perShift(c))} / shift`, `one rep a day · ${c.shifts} shift${s(c.shifts)}`)) });
+    if (lean.length) add('decide', 'positive', `Keep it lean: ${lean.length} show${s(lean.length)} sold as much with fewer shifts`, '',
+      sum(lean, x => x.c.total), { rank: 3, more: Math.max(0, lean.length - TOP),
+        rows: lean.sort((x, z) => (z.c.total - z.a.total) - (x.c.total - x.a.total)).slice(0, TOP).map(perShiftRow) });
   }
 
-  // Reconsider: fell two seasons running, by at least a quarter and $2k in all.
+  // Reconsider: down two seasons running (by a quarter and $2k in all) AND now selling below a
+  // typical show - under the season's typical sales per shift, or, with no shift counts, under
+  // the typical show's total. A big show that dipped is not in question: Barrett-Jackson fell
+  // two years running but still sells double a typical shift (Alan, 2026-12-18).
   if (has(Y - 1) && has(Y - 2)) {
-    const s0 = showsBy(Y - 2), s1 = showsBy(Y - 1), s2 = showsBy(Y);
+    const s0 = showsBy(Y - 2), s1 = showsBy(Y - 1);
+    const weak = c => shiftsKnown(c) ? perShift(c) < typicalShift : c.total < typicalShow;
     const falling = [];
     for (const [k, c] of s2) {
       const a = s0.get(k), b = s1.get(k);
-      if (a && b && a.total > b.total && b.total > c.total && c.total <= a.total * 0.75 && a.total - c.total >= 2000) falling.push({ a, b, c });
+      if (a && b && a.total > b.total && b.total > c.total && c.total <= a.total * 0.75 && a.total - c.total >= 2000 && weak(c)) falling.push({ a, b, c });
     }
     if (falling.length) {
       falling.sort((x, z) => (z.a.total - z.c.total) - (x.a.total - x.c.total));
-      const top = falling.slice(0, 5).map(({ a, b, c }) => `<strong>${escapeHtml(c.name)}</strong> ${kfmt(a.total)} → ${kfmt(b.total)} → ${kfmt(c.total)}${shiftsKnown(b) && shiftsKnown(c) ? ` (${fmt$(perShift(b))} → ${fmt$(perShift(c))} per shift)` : ''}`);
-      add('decide', 'caution', `Reconsider: ${falling.length} show${falling.length === 1 ? '' : 's'} fell two years running`,
-        `${Y - 2} → ${Y - 1} → ${Y}${scopeNote}: ${top.join(' · ')}${falling.length > 5 ? ` · and ${falling.length - 5} more` : ''}. Decide whether each still earns its weekend before it is rebooked.`,
-        sum(falling, f => f.a.total - f.c.total), { rank: 2 });
-    }
-  }
-
-  // Restaff: last season against this one, only where every running has a shift count.
-  //   cut back  - at least 2 more shifts (+25%) and sales no better than +5%
-  //   keep lean - at least 2 fewer shifts (-25%) and sales held within -5%
-  //   add a 2nd - one person a day, $3k+ in all, and twice the season's median sales per shift
-  if (has(Y - 1)) {
-    const s1 = showsBy(Y - 1), s2 = showsBy(Y);
-    const known = [...s2.values()].filter(shiftsKnown);
-    if (known.length) {
-      const per = known.map(perShift).sort((x, z) => x - z);
-      const median = per[Math.floor(per.length / 2)];
-      const cut = [], lean = [], addOne = [];
-      for (const c of known) {
-        const a = s1.get(c.k);
-        if (shiftsKnown(a)) {
-          if (c.shifts >= a.shifts + 2 && c.shifts >= a.shifts * 1.25 && c.total <= a.total * 1.05) cut.push({ a, c });
-          else if (c.shifts <= a.shifts - 2 && c.shifts <= a.shifts * 0.75 && c.total >= a.total * 0.95) lean.push({ a, c });
-        }
-        if (c.shifts / c.days <= 1.05 && c.total >= 3000 && perShift(c) >= 2 * median) addOne.push(c);
-      }
-      const shiftLine = ({ a, c }) => `<strong>${escapeHtml(c.name)}</strong> (${a.shifts} → ${c.shifts} shifts, ${fmt$(perShift(a))} → ${fmt$(perShift(c))} per shift)`;
-      const parts = [
-        cut.length ? `Cut back, more shifts didn't sell more: ${cut.sort((x, z) => (z.c.shifts - z.a.shifts) - (x.c.shifts - x.a.shifts)).slice(0, 3).map(shiftLine).join(', ')}.` : '',
-        lean.length ? `Keep it lean, fewer shifts sold as much: ${lean.sort((x, z) => (z.c.total - z.a.total) - (x.c.total - x.a.total)).slice(0, 3).map(shiftLine).join(', ')}.` : '',
-        addOne.length ? `Room for a second person, one rep a day selling twice the ${Y} median of ${fmt$(median)} per shift: ${addOne.sort((x, z) => perShift(z) - perShift(x)).slice(0, 3).map(c => `<strong>${escapeHtml(c.name)}</strong> (${fmt$(perShift(c))} per shift)`).join(', ')}${addOne.length > 3 ? `, and ${addOne.length - 3} more` : ''}.` : '',
-      ].filter(Boolean);
-      const n = cut.length + lean.length + addOne.length;
-      if (n) add('decide', 'neutral', `Restaff: ${n} show${n === 1 ? '' : 's'} to look at`,
-        `${parts.join('<br>')}<br><span class="insight-basis">Based on the ${known.length} of ${s2.size} ${Y} shows with a shift count for every date.</span>`,
-        sum(cut, x => x.a.total) + sum(addOne, c => c.total), { rank: 3, wide: true });
+      add('decide', 'caution', `Reconsider: ${falling.length} show${falling.length === 1 ? '' : 's'} down two years running, now below a typical show`,
+        `${Y - 2} → ${Y - 1} → ${Y}${scopeNote}.`, sum(falling, f => f.a.total - f.c.total), { rank: 4, more: Math.max(0, falling.length - TOP),
+          rows: falling.slice(0, TOP).map(({ a, b, c }) => row(name(c.name), `${kfmt(a.total)} → ${kfmt(b.total)} → ${kfmt(c.total)}`,
+            shiftsKnown(c) ? `${fmt$(perShift(c))} / shift` : '', 'dn')) });
     }
   }
 
   // Biggest story first in Why (which keeps its five biggest); What to decide keeps the
-  // meeting's order: chase, rebook, reconsider, restaff.
+  // meeting's order: chase, cut back, second rep, keep lean, reconsider.
   const order = { track: 0, why: 1, decide: 2 };
   insights.sort((x, y) => order[x.section] - order[y.section]
     || (x.section === 'decide' ? (x.rank || 0) - (y.rank || 0) : y.impact - x.impact));
   let why = 0;
-  return insights.filter(i => i.section !== 'why' || ++why <= 5);
+  const out = insights.filter(i => i.section !== 'why' || ++why <= 5);
+  if (known.length && out.some(i => i.rank >= 1 && i.rank <= 3)) out.footnote = `Staffing cards use the ${known.length} of ${s2.size} ${Y} shows with a shift count for every date.`;
+  return out;
 }
 
 // Build a stable identity key for an event so we can target it for edits.
@@ -4581,12 +4414,16 @@ function insightBridgeHtml(rows){
   }).join('') + `</div>`;
 }
 
+// A card's list: one line per show or measure, the name on the left (a short note under it) and
+// the number on the right, so the panel scans instead of reading like a page of a book.
+function insightRowsHtml(rows, more){
+  return `<ul class="ir">` + rows.map(r => `<li>
+      <span class="ir-l"><span class="ir-name">${r.name}</span>${r.sub ? `<span class="ir-sub">${r.sub}</span>` : ''}</span>
+      <span class="ir-val${r.tone === 'up' ? ' delta-up' : r.tone === 'dn' ? ' delta-dn' : ''}">${r.val}</span>
+    </li>`).join('') + (more ? `<li class="ir-more">and ${more} more</li>` : '') + `</ul>`;
+}
+
 function renderInsights(primaryYear, compareYear, scope){
-  if (!BOARD_LOAD) loadBoard().then(() => {
-    const onOverview = document.getElementById('overviewPage').classList.contains('active');
-    const panel = document.getElementById('insightsPanel');
-    if (onOverview && panel && panel.style.display !== 'none') renderInsights(STATE.primaryYear, STATE.insightCompareYear, getActiveScope());
-  });
   const insights = generateInsights(primaryYear, compareYear, scope);
   const SECTIONS = [
     {key:'track',  lbl:'Are we on track?'},
@@ -4605,6 +4442,7 @@ function renderInsights(primaryYear, compareYear, scope){
         <div class="insight-body">
           <div class="insight-title">${i.title || ''}</div>
           ${i.text ? `<div class="insight-text">${i.text}</div>` : ''}
+          ${i.rows && i.rows.length ? insightRowsHtml(i.rows, i.more) : ''}
           ${i.bridge ? insightBridgeHtml(i.bridge) : ''}
         </div>
       </div>`).join('') +
@@ -4613,7 +4451,7 @@ function renderInsights(primaryYear, compareYear, scope){
   if (!insights.length) {
     html = `<p style="color:var(--mut);font-size:13px;margin:0;">No findings to report.</p>`;
   }
-  html += `<p class="insight-foot">Auto insights leave out Industry, Realtor, team meetings and Malls (Malls have their own tab), so these totals may differ from the KPI strip above. Service events are compared by volume, never matched by name.</p>`;
+  html += `<p class="insight-foot">Auto insights leave out Industry, Realtor, team meetings and Malls (Malls have their own tab), so these totals may differ from the KPI strip above. Service events are compared by volume, never matched by name.${insights.footnote ? ' ' + insights.footnote : ''}</p>`;
   document.getElementById('insightsContent').innerHTML = html;
 }
 
