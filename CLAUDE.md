@@ -10,10 +10,15 @@ at most one short line, then a list with the name left and the number right; nev
 
 - **Rep earnings: a rep makes about 35–40% of CPO, after expenses** (Alan, 2026-12-18). Use 37.5% unless
   told otherwise, and say which rate a number uses.
+- **The reps working a show pay its booth cost, split evenly across the shifts** (Alan, 2026-12-18: "if the
+  show costs $10,000, whoever is working that event pays the $10,000, split evenly amongst the shifts").
+  The booth cost is on top of the 35–40%, not one of the expenses already taken out of it.
 - **Profitability is what the reps make minus what the show costs to work, per shift.** A $10,000 show
   that costs $5,000 to work is losing money: 37.5% of $10,000 is $3,750. So:
-  - net = CPO × 37.5% − show cost; net per shift = net ÷ shifts;
+  - net = CPO × 37.5% − show cost; net per shift = net ÷ shifts (what one shift takes home);
   - break-even CPO = show cost ÷ 37.5% (about 2.7 × the cost).
+  - Malls are not split evenly: the Kiosk tab's list rates weight weekends 1.25 and peak days 1.5
+    (rsd-show-shift-board, Alan 2026-09-27 / 2026-11-17).
 - **Show costs always come from VectorConnect's Event Cost** (Alan, 2026-10-06, the Show Shift Board's rule:
   the board writes VC's cost onto each show as `cost` / `costNum`, `costSource: VC`). The Show Shift
   Schedule Sheets' Cost column covers seasons before the board (it starts September 2026).
