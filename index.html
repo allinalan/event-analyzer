@@ -615,6 +615,23 @@ nav.topnav.scrolled{box-shadow:0 .5px 0 var(--line-strong);}   /* hairline only 
 .insight-text{font-size:13px;color:var(--mut);margin-top:2px;line-height:18px;}
 .insight-text strong{color:var(--ink-2);font-weight:600;}
 .insight-foot{color:var(--mut);font-size:12px;margin:12px 0 0;}
+.insight-group-h{color:var(--ink-2);text-transform:none;}
+.insight-card.wide{grid-column:1 / -1;}
+/* Where the dollars went: diverging bars from a centre zero line */
+.ib{margin-top:10px;max-width:640px;}
+.ib-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 92px;align-items:center;gap:10px;padding:3px 0;font-size:13px;}
+.ib-lbl{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ib-n{color:var(--faded);font-variant-numeric:tabular-nums;}
+.ib-track{position:relative;height:14px;}
+.ib-track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line-strong);}
+.ib-bar{position:absolute;top:2px;height:10px;min-width:2px;}
+.ib-bar.up{background:var(--pos-bar);border-radius:0 4px 4px 0;}
+.ib-bar.dn{background:var(--neg-bar);border-radius:4px 0 0 4px;}
+.ib-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+@media (max-width:640px){
+  .ib-row{grid-template-columns:1fr 80px;}
+  .ib-track{grid-column:1 / -1;grid-row:2;}
+}
 
 /* =====================  TABLES  ===================== */
 .tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:18px;letter-spacing:-.008em;}
@@ -3005,10 +3022,12 @@ function filterByCat(events){
 // =================================================
 // AUTO INSIGHTS — rule-based analysis of the data
 // =================================================
-// Auto-insights intentionally ignore certain event types: Industry, Realtor (RLT),
+// Auto-insights intentionally ignore certain event types: Industry, Realtor (RLT), Malls
 // and internal team meetings. They're filtered out of EVERY insight (headline totals,
 // category leaders, event callouts, pace) so the analysis stays focused on sales shows.
-const INSIGHT_EXCLUDED_CATS = new Set(['Industry', 'RLT']);
+// Malls too: since 2026 mall days live in malls.json and their own tab, not data.json, so a
+// season with mall rows against one without them read as a -100% mall collapse that never was.
+const INSIGHT_EXCLUDED_CATS = new Set(['Industry', 'RLT', 'Malls']);
 function isExcludedFromInsights(ev){
   if (INSIGHT_EXCLUDED_CATS.has(ev.category)) return true;
   const name = (ev.eventDisplay || ev.eventRaw || '').toLowerCase();
@@ -3017,186 +3036,187 @@ function isExcludedFromInsights(ev){
 }
 function insightEvents(events){ return events.filter(e => !isExcludedFromInsights(e)); }
 
+// Three questions, in the order Alan, Matt and Wes ask them in the review:
+//   track  - are we on track? (the headline, and where the dollars went)
+//   why    - what moved it (ranked by dollar impact, one card per story)
+//   decide - what needs a call or a chase
+// Every card carries `impact` (dollars) so a section lists its biggest story first.
 function generateInsights(primaryYear, compareYear, scope){
   const insights = [];
+  const add = (section, sev, title, text, impact, extra) => insights.push({ section, sev, title, text, impact: Math.abs(impact || 0), ...(extra || {}) });
   const primEvs = insightEvents(eventsInScope(primaryYear, scope));
   const compEvs = insightEvents(eventsInScope(compareYear, scope));
   const tP = totalsFor(primEvs);
   const tC = totalsFor(compEvs);
 
   if (tC.cpo === 0 && tP.cpo === 0) {
-    insights.push({sev:'neutral', icon:'ℹ️', title:`No data to compare`, text:`Neither ${primaryYear} nor ${compareYear} has events in the current scope.`});
+    add('track', 'neutral', `No data to compare`, `Neither ${primaryYear} nor ${compareYear} has events in the current scope.`);
     return insights;
   }
   if (tC.cpo === 0) {
-    insights.push({sev:'neutral', icon:'ℹ️', title:`No ${compareYear} data in current scope`, text:`Try toggling pace mode or picking a different comparison year.`});
+    add('track', 'neutral', `No ${compareYear} data in current scope`, `Try toggling pace mode or picking a different comparison year.`);
     return insights;
   }
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
 
-  // 1. HEADLINE — overall direction
+  // ---- TRACK: the headline, and the bridge from one season to the other.
+  // Service events are blitzes whose months and venues move, so (as on By Event) they are
+  // compared by volume and never name-matched; everything else is matched by show.
+  const isSvc = e => e.category === 'Service Event';
+  const showsP = primEvs.filter(e => !isSvc(e)), showsC = compEvs.filter(e => !isSvc(e));
+  const m = matchEventsByName(showsC, showsP);   // a = compare season, b = primary season
+  const same = sum(m.matched, x => x.b.total - x.a.total);
+  const added = sum(m.newOnes, o => o.total);
+  const lost = sum(m.lostOnes, o => o.total);
+  const svc = sum(primEvs.filter(isSvc), e => e.total) - sum(compEvs.filter(isSvc), e => e.total);
+
   const pctCpo = (tP.cpo - tC.cpo) / tC.cpo;
-  const pctOrd = tC.orders ? (tP.orders - tC.orders) / tC.orders : null;
-  const pctAvg = tC.avg ? (tP.avg - tC.avg) / tC.avg : null;
-  const pctCnt = tC.count ? (tP.count - tC.count) / tC.count : null;
+  const dirSev = pctCpo > 0.02 ? 'positive' : pctCpo < -0.02 ? 'negative' : 'neutral';
+  const pctAbs = v => `${(Math.abs(v) * 100).toFixed(1)}%`;   // "down 3.3%", not "down -3.3%"
+  const dir = pctCpo > 0.02 ? `up <strong>${pctAbs(pctCpo)}</strong>` : pctCpo < -0.02 ? `down <strong>${pctAbs(pctCpo)}</strong>` : `about even (${fmtPct(pctCpo)})`;
+  const scopeNote = scope.isPartial && scope.months ? ` through ${MONTH_NAMES[scope.months[scope.months.length - 1]]}` : '';
+  add('track', dirSev, `${primaryYear} is ${dir} on ${compareYear}${scopeNote}`,
+    `${fmt$(tP.cpo)} across ${tP.count} events vs ${fmt$(tC.cpo)} across ${tC.count}. Where the ${fmtDelta$(tP.cpo - tC.cpo)} came from:`,
+    tP.cpo - tC.cpo, { wide: true, bridge: [
+      { lbl: `Shows worked both years`, n: m.matched.length, v: same },
+      { lbl: `New & returning shows`, n: m.newOnes.length, v: added },
+      { lbl: `Shows not worked again`, n: m.lostOnes.length, v: -lost },
+      { lbl: `Service events (by volume)`, v: svc },
+    ] });
 
-  let dir, dirIcon, dirSev;
-  if (pctCpo > 0.05) { dir = `up <strong>${fmtPct(pctCpo)}</strong>`; dirIcon = '📈'; dirSev = 'positive'; }
-  else if (pctCpo < -0.05) { dir = `down <strong>${fmtPct(pctCpo)}</strong>`; dirIcon = '📉'; dirSev = 'negative'; }
-  else { dir = `roughly flat (${fmtPct(pctCpo)})`; dirIcon = '➖'; dirSev = 'neutral'; }
-  const scopeNote = scope.isPartial && scope.months ? ` through ${MONTH_NAMES[scope.months[scope.months.length-1]]}` : '';
-  insights.push({
-    sev: dirSev,
-    icon: dirIcon,
-    title: `Headline: ${primaryYear} CPO is ${dir} vs ${compareYear}${scopeNote}`,
-    text: `${fmt$(tP.cpo)} across ${tP.count} events vs ${fmt$(tC.cpo)} across ${tC.count}.`,
-  });
-
-  // 2. DECOMPOSITION — orders vs avg order
-  if (pctOrd != null && pctAvg != null) {
-    if (pctOrd > 0.05 && pctAvg > 0.05) {
-      insights.push({sev:'positive', icon:'⭐', title:`Both volume AND ticket size are up`, text:`Orders ${fmtPct(pctOrd)}, avg order ${fmtPct(pctAvg)}. You're working more transactions AND each one is bigger — best of both worlds.`});
-    } else if (pctOrd < -0.05 && pctAvg < -0.05) {
-      insights.push({sev:'negative', icon:'⚠️', title:`Both volume AND ticket size are down`, text:`Orders ${fmtPct(pctOrd)}, avg order ${fmtPct(pctAvg)}. Fewer transactions AND smaller — worth investigating which categories are dragging.`});
-    } else if (pctAvg > 0.07 && pctOrd <= 0.02) {
-      insights.push({sev:'positive', icon:'💎', title:`Avg order is up ${fmtPct(pctAvg)} despite flat/lower order count`, text:`Customers are buying bigger when they buy. Demo quality may be improving, or your event mix is shifting toward higher-ticket categories.`});
-    } else if (pctAvg < -0.07 && pctOrd >= -0.02) {
-      insights.push({sev:'caution', icon:'🔍', title:`Order count steady/up but avg order is down ${fmtPct(pctAvg)}`, text:`More volume but smaller tickets. Could be event mix shifting toward smaller-ticket categories, or customers becoming more cautious.`});
-    }
+  // ---- WHY 1: shows that kept running vs turnover in the calendar.
+  const churn = added - lost;
+  const topBy = (arr, f) => arr.length ? [...arr].sort((x, y) => f(y) - f(x))[0] : null;
+  const BOOKABLE = new Set(['Elite', 'Key', 'Traditional']);
+  // Best brand-new show: not an added date, never worked in an earlier season either.
+  const brandNew = m.newOnes.filter(o => BOOKABLE.has(o.category) && !o.addedDate && !priorRunning(o.eventNorm, compareYear, null));
+  const leadNew = topBy(brandNew, o => o.total);
+  const leadLost = topBy(m.lostOnes.filter(o => BOOKABLE.has(o.category)), o => o.total);
+  const lostByCat = {};
+  for (const o of m.lostOnes) lostByCat[o.category] = (lostByCat[o.category] || 0) + o.total;
+  const lostCat = Object.entries(lostByCat).sort((a, b) => b[1] - a[1])[0];
+  const notReached = scope.isPartial ? ' Shows not worked again include any booked later in the season.' : '';
+  const churnText = `${m.newOnes.length} new or returning shows brought ${fmt$(added)}${leadNew && leadNew.total >= 2000 ? ` (best brand-new: ${escapeHtml(leadNew.eventDisplay)}, ${fmt$(leadNew.total)})` : ''}; `
+    + `${m.lostOnes.length} not worked again had done ${fmt$(lost)}${lostCat && lost ? ` (${fmt$(lostCat[1])} of it ${lostCat[0]}${leadLost ? `; biggest: ${escapeHtml(leadLost.eventDisplay)}, ${fmt$(leadLost.total)}` : ''})` : ''}.${notReached}`;
+  if (Math.abs(churn) >= Math.abs(same)) {
+    add('why', churn < 0 ? 'negative' : 'positive',
+      churn < 0 ? `The gap is the calendar, not weaker shows` : `Growth came from new shows on the calendar`,
+      `Shows worked both years moved ${fmtDelta$(same)} (${m.matched.length} shows). ${churnText}`, churn);
+  } else {
+    add('why', same < 0 ? 'negative' : 'positive',
+      same < 0 ? `Shows worked both years slipped ${fmt$(-same)}` : `Shows worked both years grew ${fmt$(same)}`,
+      `${m.matched.length} shows ran in both seasons. Calendar turnover netted ${fmtDelta$(churn)}: ${churnText}`, same);
   }
 
-  // 3. CATEGORY LEADERS & LAGGARDS (by absolute $ change)
-  const aggP = aggByCategory(primEvs);
-  const aggC = aggByCategory(compEvs);
+  // ---- WHY 2: categories, one card for the leaders and laggards together.
+  const aggP = aggByCategory(primEvs), aggC = aggByCategory(compEvs);
   const catChanges = [];
   for (const cat of CAT_ORDER) {
-    const a = (aggP[cat]||{}).cpo || 0;
-    const b = (aggC[cat]||{}).cpo || 0;
-    if (a === 0 && b === 0) continue;
-    const diff = a - b;
-    const pct = b ? diff/b : null;
-    catChanges.push({cat, a, b, diff, pct});
+    if (cat === 'Unknown' || cat === 'Other') continue;   // not a category anyone can act on
+    const a = (aggP[cat] || {}).cpo || 0, b = (aggC[cat] || {}).cpo || 0;
+    if ((a || b) && Math.abs(a - b) > 1000) catChanges.push({ cat, a, b, diff: a - b, pct: b ? (a - b) / b : null });
   }
-  const gainers = catChanges.filter(c => c.diff > 0).sort((x,y) => y.diff - x.diff);
-  const decliners = catChanges.filter(c => c.diff < 0).sort((x,y) => x.diff - y.diff);
-
-  if (gainers.length && gainers[0].diff > 1000) {
+  const gainers = catChanges.filter(c => c.diff > 0).sort((x, y) => y.diff - x.diff).slice(0, 2);
+  const decliners = catChanges.filter(c => c.diff < 0).sort((x, y) => x.diff - y.diff).slice(0, 2);
+  if (gainers.length || decliners.length) {
+    const line = c => `<strong>${c.cat}</strong> ${fmtDelta$(c.diff)}${c.pct == null ? '' : ` (${fmtPct(c.pct)})`}`;
+    const title = gainers.length && decliners.length
+        ? (gainers[0].diff >= -decliners[0].diff ? `${gainers[0].cat} carried it; ${decliners[0].cat} held it back` : `${decliners[0].cat} held it back; ${gainers[0].cat} grew`)
+      : gainers.length ? `${gainers.map(c => c.cat).join(' and ')} led the gains` : `${decliners.map(c => c.cat).join(' and ')} drove the decline`;
+    let text = [gainers.length ? `Up: ${gainers.map(line).join(', ')}.` : '', decliners.length ? `Down: ${decliners.map(line).join(', ')}.` : ''].filter(Boolean).join(' ');
     const g = gainers[0];
-    insights.push({sev:'positive', icon:'🏆', title:`${g.cat} is your biggest gainer`, text:`${fmt$(g.a)} in ${primaryYear} vs ${fmt$(g.b)} in ${compareYear} — that's ${fmtDelta$(g.diff)}${g.pct==null?'':' ('+fmtPct(g.pct)+')'}.`});
-  }
-  if (decliners.length && decliners[0].diff < -1000) {
-    const d = decliners[0];
-    insights.push({sev:'negative', icon:'📉', title:`${d.cat} is your biggest decline`, text:`${fmt$(d.a)} in ${primaryYear} vs ${fmt$(d.b)} in ${compareYear} — that's ${fmtDelta$(d.diff)}${d.pct==null?'':' ('+fmtPct(d.pct)+')'}.`});
-  }
-
-  // 4. AVG ORDER WINS BY CATEGORY (where customers are spending bigger per visit)
-  let bestAvgRise = null;
-  for (const cat of CAT_ORDER) {
-    const a = aggP[cat], b = aggC[cat];
-    if (!a || !b || !a.orders || !b.orders) continue;
-    if (a.orders < 5 || b.orders < 5) continue; // need volume to be meaningful
-    const avgA = a.cpo / a.orders;
-    const avgB = b.cpo / b.orders;
-    const pct = (avgA - avgB) / avgB;
-    if (pct > 0.10 && (!bestAvgRise || pct > bestAvgRise.pct)) {
-      bestAvgRise = {cat, avgA, avgB, pct};
+    if (g && aggP[g.cat] && aggC[g.cat] && aggP[g.cat].orders >= 5 && aggC[g.cat].orders >= 5) {
+      const avA = aggP[g.cat].cpo / aggP[g.cat].orders, avB = aggC[g.cat].cpo / aggC[g.cat].orders;
+      if (Math.abs(avA - avB) / avB > 0.10) text += ` ${g.cat}'s average order went ${fmt$(avB)} → ${fmt$(avA)}.`;
     }
-  }
-  if (bestAvgRise) {
-    insights.push({sev:'positive', icon:'💰', title:`${bestAvgRise.cat} avg order rose ${fmtPct(bestAvgRise.pct)}`, text:`${fmt$dec(bestAvgRise.avgA)} per order in ${primaryYear} vs ${fmt$dec(bestAvgRise.avgB)} in ${compareYear}. Customers are upgrading what they buy in this category.`});
-  }
-
-  // 5. EVENT-LEVEL CALLOUTS
-  const m = matchEventsByName(compEvs, primEvs);  // a=compare, b=primary
-
-  const matchedGrew = m.matched
-    .filter(x => x.b.total > x.a.total && x.a.total > 0)
-    .sort((x,y) => (y.b.total - y.a.total) - (x.b.total - x.a.total));
-  if (matchedGrew.length) {
-    const top = matchedGrew[0];
-    const dPct = (top.b.total - top.a.total) / top.a.total;
-    insights.push({sev:'positive', icon:'🚀', title:`Top growing event: ${top.b.eventDisplay}`, text:`${fmt$(top.b.total)} in ${primaryYear} vs ${fmt$(top.a.total)} in ${compareYear} (${fmtDelta$(top.b.total - top.a.total)}, ${fmtPct(dPct)}). Whatever you did differently here, do more of it.`});
+    const big = [...gainers, ...decliners].sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0];
+    add('why', big.diff < 0 ? 'negative' : 'positive', title, text, big.diff);
   }
 
-  const matchedDec = m.matched
-    .filter(x => x.b.total < x.a.total && x.a.total > 0)
-    .sort((x,y) => (x.b.total - x.a.total) - (y.b.total - y.a.total));
-  if (matchedDec.length) {
-    const top = matchedDec[0];
-    const dPct = (top.b.total - top.a.total) / top.a.total;
-    insights.push({sev:'negative', icon:'⬇️', title:`Biggest event drop: ${top.b.eventDisplay}`, text:`${fmt$(top.b.total)} in ${primaryYear} vs ${fmt$(top.a.total)} in ${compareYear} (${fmtDelta$(top.b.total - top.a.total)}, ${fmtPct(dPct)}). Worth a postmortem before next year.`});
-  }
-
-  if (m.newOnes.length) {
-    // Only flag a "best new event" if it's a bookable show-style event
-    // (Elite, Key, or Traditional). Mesa Marketplace, Service Events, Malls,
-    // RLT, and Industry events don't belong in this insight.
-    const ALLOWED_NEW = new Set(['Elite', 'Key', 'Traditional']);
-    // An added date is not a new event, and the line below would state outright
-    // that it "didn't appear" last season, which is false for those.
-    const eligibleNew = m.newOnes.filter(o => ALLOWED_NEW.has(o.category) && !o.addedDate
-      && !priorRunning(o.eventNorm, compareYear, null));
-    if (eligibleNew.length) {
-      const topNew = [...eligibleNew].sort((x,y) => y.total - x.total)[0];
-      if (topNew.total >= 5000) {
-        insights.push({sev:'positive', icon:'✨', title:`Best new event: ${topNew.eventDisplay}`, text:`${fmt$(topNew.total)} CPO. Didn't appear in ${compareYear} — added to your calendar in ${primaryYear} and paid off.`});
-      }
+  // ---- WHY 3: orders vs average order, and whether a ticket change is the show mix or real.
+  // Exact split per category c with order share s and average order v:
+  //   avgP - avgC = sum sP(vP - vC)  [same kind of show, bigger/smaller tickets]
+  //               + sum (sP - sC) vC [more of the orders came from higher/lower-ticket categories]
+  const pctOrd = tC.orders ? (tP.orders - tC.orders) / tC.orders : null;
+  const pctAvg = tC.avg ? (tP.avg - tC.avg) / tC.avg : null;
+  if (pctOrd != null && pctAvg != null && (Math.abs(pctOrd) >= 0.05 || Math.abs(pctAvg) >= 0.05)) {
+    let rate = 0, mix = 0, shiftCat = null;
+    for (const cat of new Set([...Object.keys(aggP), ...Object.keys(aggC)])) {
+      const p = aggP[cat] || {}, c = aggC[cat] || {};
+      const sP = tP.orders ? (p.orders || 0) / tP.orders : 0, sC = tC.orders ? (c.orders || 0) / tC.orders : 0;
+      if (!sP && !sC) continue;
+      const vP = p.orders ? p.cpo / p.orders : c.cpo / c.orders, vC = c.orders ? c.cpo / c.orders : vP;
+      rate += sP * (vP - vC); mix += (sP - sC) * vC;
+      const lift = (sP - sC) * (vC - tC.avg);   // the category whose share moved the average most
+      if (!shiftCat || Math.abs(lift) > Math.abs(shiftCat.lift)) shiftCat = { cat, sP, sC, vC, lift };
     }
-  }
-
-  if (m.lostOnes.length && !scope.isPartial) {
-    // Only flag missing events when comparing full years (otherwise events that haven't happened yet would falsely trigger).
-    // Restrict to bookable show categories (Elite/Key/Traditional) and require at least $10K in last year's CPO —
-    // a missed Service Event or small one-off isn't the same kind of "did I drop the ball" concern.
-    const ALLOWED_LOST = new Set(['Elite', 'Key', 'Traditional']);
-    const eligibleLost = m.lostOnes.filter(o => ALLOWED_LOST.has(o.category) && o.total >= 10000);
-    if (eligibleLost.length) {
-      const topLost = [...eligibleLost].sort((x,y) => y.total - x.total)[0];
-      insights.push({sev:'caution', icon:'❓', title:`Most-missed event: ${topLost.eventDisplay}`, text:`Did ${fmt$(topLost.total)} in ${compareYear} but didn't appear in ${primaryYear}. Was it cancelled, missed, or just not yet booked?`});
-    }
-  }
-
-  // 6. EVENT COUNT CHANGE
-  if (pctCnt != null && Math.abs(tP.count - tC.count) >= 5) {
-    const cntDiff = tP.count - tC.count;
-    if (cntDiff > 0) {
-      const productivity = tP.count > 0 ? tP.cpo / tP.count : 0;
-      const productivityB = tC.count > 0 ? tC.cpo / tC.count : 0;
-      const prodPct = productivityB ? (productivity - productivityB) / productivityB : null;
-      const prodNote = prodPct != null
-        ? (prodPct > 0.02 ? ` And CPO-per-event is up ${fmtPct(prodPct)} — you're working more events AND getting more from each.`
-          : prodPct < -0.02 ? ` But CPO-per-event is down ${fmtPct(prodPct)} — you're spreading thinner across more events.`
-          : ` CPO-per-event is roughly steady.`)
-        : '';
-      insights.push({sev:'neutral', icon:'📅', title:`Working ${cntDiff} more events`, text:`${tP.count} events in ${primaryYear} vs ${tC.count} in ${compareYear} (${fmtPct(pctCnt)}).${prodNote}`});
+    const ordTxt = `Orders ${fmtN(tC.orders)} → ${fmtN(tP.orders)} (${fmtPct(pctOrd)}); average order ${fmt$(tC.avg)} → ${fmt$(tP.avg)} (${fmtPct(pctAvg)}).`;
+    if (Math.abs(pctAvg) >= 0.05) {
+      const mostlyMix = Math.abs(mix) > Math.abs(rate);
+      const up = pctAvg > 0;
+      const mixTxt = shiftCat ? ` ${shiftCat.cat} went from ${Math.round(shiftCat.sC * 100)}% to ${Math.round(shiftCat.sP * 100)}% of orders, at ${fmt$(shiftCat.vC)} a ticket.` : '';
+      add('why', up ? (mostlyMix ? 'neutral' : 'positive') : 'caution',
+        `Average order ${up ? 'up' : 'down'} ${pctAbs(pctAvg)}: mostly ${mostlyMix ? 'the show mix' : 'real, at the same kinds of shows'}`,
+        `${ordTxt} Of the ${fmtDelta$(tP.avg - tC.avg)} per order, ${fmtDelta$(mix)} is mix and ${fmtDelta$(rate)} is bigger or smaller tickets at the same kind of show.${mostlyMix ? mixTxt : ''}`,
+        (tP.avg - tC.avg) * tP.orders);
     } else {
-      insights.push({sev:'caution', icon:'📅', title:`Working ${Math.abs(cntDiff)} fewer events`, text:`${tP.count} events in ${primaryYear} vs ${tC.count} in ${compareYear} (${fmtPct(pctCnt)}). Are you being more selective, or missing opportunities?`});
+      add('why', pctOrd > 0 ? 'positive' : 'caution', `Orders ${pctOrd > 0 ? 'up' : 'down'} ${pctAbs(pctOrd)} at a steady ticket size`, ordTxt, (tP.orders - tC.orders) * tC.avg);
     }
   }
 
-  // 7. PACE-SPECIFIC: which categories are ahead/behind on YTD basis
-  if (scope.isPartial) {
-    const aheadCats = [], behindCats = [];
-    for (const cat of CAT_ORDER) {
-      const a = (aggP[cat]||{}).cpo || 0;
-      const b = (aggC[cat]||{}).cpo || 0;
-      if (a === 0 && b === 0) continue;
-      if (b > 1000) {
-        const pct = (a - b) / b;
-        if (pct > 0.10) aheadCats.push({cat, pct});
-        else if (pct < -0.10) behindCats.push({cat, pct});
-      }
-    }
-    if (aheadCats.length){
-      aheadCats.sort((x,y)=>y.pct-x.pct);
-      insights.push({sev:'positive', icon:'✅', title:`Ahead of ${compareYear} pace in: ${aheadCats.map(c=>c.cat).join(', ')}`, text:aheadCats.map(c=>`${c.cat} ${fmtPct(c.pct)}`).join(' • ')});
-    }
-    if (behindCats.length){
-      behindCats.sort((x,y)=>x.pct-y.pct);
-      insights.push({sev:'caution', icon:'⏳', title:`Behind ${compareYear} pace in: ${behindCats.map(c=>c.cat).join(', ')}`, text:behindCats.map(c=>`${c.cat} ${fmtPct(c.pct)}`).join(' • ')});
-    }
+  // ---- WHY 4-5: the show that grew most and the one that fell most, with staffing when the
+  // shift board has it for both seasons (about half the events do).
+  const staffing = (a, b) => {
+    const sA = sum(a.events, e => e.shifts || 0), sB = sum(b.events, e => e.shifts || 0);
+    if (!sA || !sB) return '';
+    const rA = sum(a.events, e => e.reps || 0), rB = sum(b.events, e => e.reps || 0);
+    const who = sA === sB ? `Same ${sA} shifts${rA && rA === rB ? ` and ${rA} reps` : ''}` : `${sA} → ${sB} shifts`;
+    return ` ${who}, ${fmtN(a.orders)} → ${fmtN(b.orders)} orders: ${fmt$(a.total / sA)} → ${fmt$(b.total / sB)} per shift.`;
+  };
+  const grew = topBy(m.matched.filter(x => x.a.total > 0 && x.b.total > x.a.total), x => x.b.total - x.a.total);
+  if (grew) add('why', 'positive', `Biggest grower: ${escapeHtml(grew.b.eventDisplay)}`,
+    `${fmt$(grew.a.total)} → ${fmt$(grew.b.total)} (${fmtDelta$(grew.b.total - grew.a.total)}, ${fmtPct((grew.b.total - grew.a.total) / grew.a.total)}).${staffing(grew.a, grew.b)}`,
+    grew.b.total - grew.a.total);
+  const fell = topBy(m.matched.filter(x => x.a.total > 0 && x.b.total < x.a.total), x => x.a.total - x.b.total);
+  if (fell) add('why', 'negative', `Biggest drop: ${escapeHtml(fell.b.eventDisplay)}`,
+    `${fmt$(fell.a.total)} → ${fmt$(fell.b.total)} (${fmtDelta$(fell.b.total - fell.a.total)}, ${fmtPct((fell.b.total - fell.a.total) / fell.a.total)}).${staffing(fell.a, fell.b)} Worth a postmortem before rebooking.`,
+    fell.b.total - fell.a.total);
+
+  // ---- DECIDE: chase. A booking in a month the season has already reached, with $0 and no
+  // orders, that someone was on shift for, is a missing report or orders filed under another
+  // event, not a show that never ran (FallFest In the Park, Oct 2026). A $0 booking nobody was
+  // scheduled for is most likely a cancelled date, so it is left out even if the show sold before.
+  const reached = activeMonthsForYear(STATE.byYear[primaryYear] || []);
+  const lastReached = reached.length ? reached[reached.length - 1] : -1;
+  const chase = [];
+  for (const e of STATE.events) {
+    if (e.year !== primaryYear || !didNotRun(e) || isSvc(e) || isExcludedFromInsights(e)) continue;
+    if (e.month > lastReached || (scope.months && !scope.months.includes(e.month))) continue;
+    if (!(e.shifts > 0)) continue;
+    const prev = priorRunning(e.eventNorm, primaryYear, e.month);
+    const fam = eventFamily(e.eventNorm);
+    const prevEvs = prev ? STATE.events.filter(x => x.year === prev.year && !didNotRun(x) && eventFamily(x.eventNorm) === fam && Math.abs(x.month - e.month) <= MONTH_DRIFT) : [];
+    chase.push({ e, prev, prevTotal: sum(prevEvs, x => x.total), prevName: prevEvs.length ? prevEvs[0].eventDisplay : null });
+  }
+  if (chase.length) {
+    chase.sort((x, y) => y.prevTotal - x.prevTotal || (y.e.shifts || 0) - (x.e.shifts || 0));
+    const day = e => `${MONTH_NAMES[e.month]} ${Number(String(e.startDate).slice(8, 10))}`;
+    const line = c => {
+      const shown = c.prevName && familyCanon(c.prevName) !== familyCanon(c.e.eventDisplay) ? `${escapeHtml(c.prevName)} (${day(c.e)}, booked as “${escapeHtml(c.e.eventDisplay)}”)` : `${escapeHtml(c.e.eventDisplay)} (${day(c.e)})`;
+      const why = [`${c.e.shifts} shift${c.e.shifts === 1 ? '' : 's'} worked`, c.prev ? `did ${fmt$(c.prevTotal)} in ${c.prev.year}` : 'first year'].join(', ');
+      return `<strong>${shown}</strong>: ${why}`;
+    };
+    const top = chase.slice(0, 5);
+    add('decide', 'caution', `Chase: ${chase.length} show${chase.length === 1 ? ' was' : 's were'} staffed but ${chase.length === 1 ? 'has' : 'have'} no sales posted`,
+      `${top.map(line).join(' · ')}${chase.length > top.length ? ` · and ${chase.length - top.length} more` : ''}. Ask who worked them whether orders were written, and under which event number.`,
+      sum(chase, c => c.prevTotal), { wide: true });
   }
 
-  return insights;
+  // Biggest story first within each section; Why keeps its five biggest.
+  const order = { track: 0, why: 1, decide: 2 };
+  insights.sort((x, y) => order[x.section] - order[y.section] || y.impact - x.impact);
+  let why = 0;
+  return insights.filter(i => i.section !== 'why' || ++why <= 5);
 }
 
 // Build a stable identity key for an event so we can target it for edits.
@@ -4266,26 +4286,43 @@ function insightSevIcon(sev){
   }
 }
 
+// Where the dollars went, as diverging bars from a zero line: each bucket's sign is its
+// direction, its length its size against the biggest bucket. Values are printed beside
+// every bar, so the colour is never the only cue.
+function insightBridgeHtml(rows){
+  const max = Math.max(...rows.map(r => Math.abs(r.v)), 1);
+  return `<div class="ib" role="table" aria-label="Where the change came from">` + rows.map(r => {
+    const w = Math.abs(r.v) / max * 50;
+    const side = r.v < 0 ? `right:50%` : `left:50%`;
+    const cls = r.v < 0 ? 'dn' : 'up';
+    return `<div class="ib-row" role="row" title="${escapeHtml(r.lbl)}: ${fmtDelta$(r.v)}">
+      <span class="ib-lbl" role="cell">${escapeHtml(r.lbl)}${r.n != null ? ` <span class="ib-n">${r.n}</span>` : ''}</span>
+      <span class="ib-track" role="presentation"><span class="ib-bar ${cls}" style="${side};width:${w.toFixed(2)}%"></span></span>
+      <span class="ib-val ${r.v < 0 ? 'delta-dn' : r.v > 0 ? 'delta-up' : ''}" role="cell">${fmtDelta$(r.v)}</span>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
 function renderInsights(primaryYear, compareYear, scope){
   const insights = generateInsights(primaryYear, compareYear, scope);
-  const GROUPS = [
-    {sev:'positive', lbl:'Positive developments', cls:'g-pos'},
-    {sev:'caution',  lbl:'Watch areas',           cls:'g-warn'},
-    {sev:'negative', lbl:'Negative developments', cls:'g-neg'},
-    {sev:'neutral',  lbl:'Observations',          cls:'g-neu'},
+  const SECTIONS = [
+    {key:'track',  lbl:'Are we on track?'},
+    {key:'why',    lbl:'Why'},
+    {key:'decide', lbl:'What to decide'},
   ];
   let html = '';
-  for (const g of GROUPS) {
-    const items = insights.filter(i => (i.sev || 'neutral') === g.sev);
+  for (const g of SECTIONS) {
+    const items = insights.filter(i => i.section === g.key);
     if (!items.length) continue;
     html += `<div class="insight-group">
-      <div class="insight-group-h ${g.cls}">${g.lbl} <span class="ct">· ${items.length}</span></div>
+      <div class="insight-group-h">${g.lbl}</div>
       <div class="insight-cards">` +
-      items.map(i => `<div class="insight-card" data-sev="${g.sev}">
-        <div class="insight-ico">${insightSevIcon(g.sev)}</div>
+      items.map(i => `<div class="insight-card${i.wide ? ' wide' : ''}" data-sev="${i.sev || 'neutral'}">
+        <div class="insight-ico">${insightSevIcon(i.sev)}</div>
         <div class="insight-body">
           <div class="insight-title">${i.title || ''}</div>
           ${i.text ? `<div class="insight-text">${i.text}</div>` : ''}
+          ${i.bridge ? insightBridgeHtml(i.bridge) : ''}
         </div>
       </div>`).join('') +
       `</div></div>`;
@@ -4293,7 +4330,7 @@ function renderInsights(primaryYear, compareYear, scope){
   if (!insights.length) {
     html = `<p style="color:var(--mut);font-size:13px;margin:0;">No findings to report.</p>`;
   }
-  html += `<p class="insight-foot">Auto insights exclude Industry, Realtor, and team-meeting events — these totals may differ from the KPI strip above.</p>`;
+  html += `<p class="insight-foot">Auto insights leave out Industry, Realtor, team meetings and Malls (Malls have their own tab), so these totals may differ from the KPI strip above. Service events are compared by volume, never matched by name.</p>`;
   document.getElementById('insightsContent').innerHTML = html;
 }
 
