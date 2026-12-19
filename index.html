@@ -1625,6 +1625,8 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
       <select id="evYearB" class="sel-inline" aria-label="To year"></select>
     </span>
     <span class="scope-sep"></span>
+    <span class="scope-item"><span class="scope-k">Malls</span><span class="scope-v">not counted</span></span>
+    <span class="scope-sep"></span>
     <span id="evMatchSummary" style="font-size:12px;color:var(--mut);"></span>
   </div>
   <div class="seg" id="evSubtabs" role="tablist" aria-label="Event view"></div>
@@ -2772,6 +2774,8 @@ function removeYear(year){
   rebuildDerived();
 }
 
+const isMall = e => e.category === 'Malls';
+const MALLS_NOTE = '<span class="scope-sep"></span><span class="scope-item"><span class="scope-k">Malls</span><span class="scope-v">not counted</span></span>';
 function rebuildDerived(){
   STATE.famMap = null;          // names may have changed: event families are rebuilt on next use
   // Dates are stored as UTC midnight; year/month must be read in UTC or every
@@ -2779,8 +2783,10 @@ function rebuildDerived(){
   normalizeDates(STATE.events);
   // Events with no sales and no orders never ran (placeholders, cancelled shows).
   // They stay in the vault and on the By Event / Rerank lists but are excluded from
-  // every total, count and average.
-  STATE.byYear = bucketByYear(STATE.events.filter(e => !didNotRun(e)));
+  // every total, count and average. Malls are excluded too, from every season (Alan, 2026-12-19): since 2026 they live
+  // in malls.json and their own tab, so a season that still held them was set against one that didn't (2026 read as
+  // -7.6% on 2025 when it was -3.0%). The rows stay in data.json.
+  STATE.byYear = bucketByYear(STATE.events.filter(e => !didNotRun(e) && !isMall(e)));
   STATE.years = Object.keys(STATE.byYear).map(Number).sort((a,b)=>a-b);
   if (STATE.primaryYear == null || !STATE.byYear[STATE.primaryYear]) {
     STATE.primaryYear = STATE.years[STATE.years.length - 1] || null;
@@ -4007,7 +4013,7 @@ function refreshAll(){
 // SHARED FILTER CONTROLS
 // ============================================
 function renderCatFilterChips(containerId, onChange){
-  const present = new Set(STATE.events.map(e => e.category));
+  const present = new Set(STATE.events.filter(e => !isMall(e)).map(e => e.category));
   const cats = ['all', ...CAT_ORDER.filter(c => present.has(c))];
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -4056,6 +4062,7 @@ function miniScopeBarHtml(){
     <span class="scope-item"><span class="scope-k">Season</span><span class="scope-v prim">${STATE.primaryYear}</span></span>
     <span class="scope-sep"></span>
     <span class="scope-item"><span class="scope-k">Ranking</span><span class="scope-v">${catLock ? escapeHtml(STATE.catFilter) : 'All'}</span></span>
+    ${MALLS_NOTE}
     <span class="scope-right"><span class="chip-row" data-scope-years></span></span>
   </div>`;
 }
@@ -4087,7 +4094,8 @@ function renderOverview(){
   let scopeHtml = `<div class="scopebar">
     <span class="scope-item"><span class="scope-k">Season</span><span class="scope-v prim">${primary}</span></span>
     <span class="scope-sep"></span>
-    <span class="scope-item"><span class="scope-k">Data through</span><span class="scope-v">${throughLbl}</span></span>`;
+    <span class="scope-item"><span class="scope-k">Data through</span><span class="scope-v">${throughLbl}</span></span>
+    ${MALLS_NOTE}`;
   if (bench) {
     scopeHtml += `<span class="scope-sep"></span>
     <span class="scope-item"><span class="scope-k">Benchmark</span>
@@ -6585,7 +6593,7 @@ function renderSettings(){
         <td class="r"><button class="btn btn-dn" data-removeyr="${y}">Remove</button></td>
       </tr>`;
     }
-    html += `</tbody></table></div>`;
+    html += `</tbody></table></div><p style="color:var(--mut);font-size:12px;margin:8px 0 0;">Malls aren't counted here. They have their own tab.</p>`;
   }
   document.getElementById('storedYears').innerHTML = html;
   document.querySelectorAll('[data-removeyr]').forEach(b => b.addEventListener('click', () => {
