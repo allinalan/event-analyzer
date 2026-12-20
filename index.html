@@ -1330,7 +1330,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
   .tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:45;
     order:0;flex-basis:auto;margin:0;
-    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;
     padding:2px 4px env(safe-area-inset-bottom);
     background:transparent;border-radius:0;overflow:visible;
     box-shadow:0 -.5px 0 var(--line-strong);
@@ -1349,6 +1349,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
   }
   .tabs .tab.active,.tabs.has-thumb > .tab.active{color:var(--ink);background:transparent;box-shadow:none;font-weight:600;}
   .tab-ico{display:block;width:24px;height:24px;}
+  .tab-by{display:none;} /* seven tabs on a phone: Month, Campaign, Event */
   .tab.active .tab-ico{stroke-width:2.2;}
   .page{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
   .toast{bottom:calc(68px + env(safe-area-inset-bottom));}
@@ -1428,7 +1429,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
 /* The mall review: malls.json, built nightly by rsd-event-analyzer malls.js from the Stat Tracker and the Kiosk tab.
    Its own file and its own tab: mall days never enter data.json's event list (no CPO counted twice). */
 .ml-kpis{grid-template-columns:repeat(4,minmax(0,1fr));}
-#mallsPage .mut{color:var(--mut);}
+#mallsPage .mut,#servicePage .mut{color:var(--mut);}
 .ml-controls{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
 .ml-wait{color:var(--warn);}
 .ml-chart{min-height:200px;}
@@ -1461,11 +1462,12 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
     <!-- Icons show only in the phone tab bar; on wider screens these are a segmented control -->
     <div class="tabs" id="tabs" aria-label="Sections">
       <button class="tab" type="button" data-page="overview"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></button>
-      <button class="tab" type="button" data-page="month"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>By Month</span></button>
-      <button class="tab" type="button" data-page="campaign"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.17 4.5v15M14.83 4.5v15"/></svg><span>By Campaign</span></button>
-      <button class="tab" type="button" data-page="event"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.75" cy="6.5" r="1" fill="currentColor"/><circle cx="4.75" cy="12" r="1" fill="currentColor"/><circle cx="4.75" cy="17.5" r="1" fill="currentColor"/></svg><span>By Event</span></button>
+      <button class="tab" type="button" data-page="month"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><span class="tab-by">By </span>Month</span></button>
+      <button class="tab" type="button" data-page="campaign"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.17 4.5v15M14.83 4.5v15"/></svg><span><span class="tab-by">By </span>Campaign</span></button>
+      <button class="tab" type="button" data-page="event"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.75" cy="6.5" r="1" fill="currentColor"/><circle cx="4.75" cy="12" r="1" fill="currentColor"/><circle cx="4.75" cy="17.5" r="1" fill="currentColor"/></svg><span><span class="tab-by">By </span>Event</span></button>
       <button class="tab" type="button" data-page="layers"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16 9 4.5 9-4.5"/></svg><span>Layers</span></button>
       <button class="tab" type="button" data-page="malls"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5 5.5 4.5h13L20 9.5"/><path d="M4 9.5h16v1a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.67 2.67 0 0 1 4 10.5z"/><path d="M5.5 13v6.5h13V13"/><path d="M10 19.5v-4h4v4"/></svg><span>Malls</span></button>
+      <button class="tab" type="button" data-page="service"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m9 15 2.2 2.2L15.2 13"/></svg><span>Service</span></button>
     </div>
     <div class="nav-controls">
       <div class="year-mgr" id="yearMgr" style="display:none;">
@@ -1709,6 +1711,15 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
     <p class="psub" id="mlSub">Each mall's season, from the shifts reps file in the Stat Tracker.</p>
   </header>
   <div id="mlBody"><div class="boot"><div class="spin" aria-hidden="true"></div><p>Loading the mall review…</p></div></div>
+</div>
+
+<!-- Service events (2026-12-19): what reps file after a service event, published nightly as service.json -->
+<div id="servicePage" class="page">
+  <header class="page-head">
+    <h1 class="ptitle">Service events</h1>
+    <p class="psub" id="svSub">How many booked, came and bought, from the stats reps file.</p>
+  </header>
+  <div id="svBody"><div class="boot"><div class="spin" aria-hidden="true"></div><p>Loading service events…</p></div></div>
 </div>
 
 <!-- Settings -->
@@ -3947,8 +3958,74 @@ function drawMallTrend(cur, prev){
     + `<span class="lg"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" style="fill:none;stroke:var(--series-primary);stroke-width:1.5"/></svg>waiting on a rep</span>`;
 }
 
+/* =====================  SERVICE EVENTS (2026-12-19)  ===================== */
+// ./service.json, built every night by rsd-event-analyzer service.js from what reps file after a service event:
+// { generatedAt, rows: [{ rep, date, year, area, venue, booked, completed, orders, cpo, walkCpo, marketing, again }] }. A service
+// event is judged by who booked, came and bought. These are the reps' own numbers; VectorConnect's service event totals stay
+// where they are on the other tabs, and nothing here enters STATE.events.
+let SERVICE_LOAD = null;
+const SV = { year: null, all: false };
+function loadService(){
+  if (!SERVICE_LOAD) {
+    SERVICE_LOAD = fetch('./service.json', { cache: 'no-store' })
+      .then(r => { if (r.status === 404) return { missing: true }; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(e => { SERVICE_LOAD = null; console.warn('Service events did not load:', e); return { error: true }; });
+  }
+  return SERVICE_LOAD;
+}
+function svSum(rows){
+  const t = { days: rows.length, booked: 0, completed: 0, orders: 0, cpo: 0 };
+  for (const r of rows) for (const k of ['booked', 'completed', 'orders', 'cpo']) t[k] += r[k] || 0;
+  return Object.assign(t, { show: t.completed / t.booked, close: t.orders / t.completed, avg: t.cpo / t.orders, day: t.cpo / t.days });
+}
+const svGroups = (rows, keysOf) => {
+  const by = new Map();
+  for (const r of rows) for (const k of [].concat(keysOf(r))) (by.get(k) || by.set(k, []).get(k)).push(r);
+  return [...by].map(([name, list]) => ({ name, t: svSum(list), list })).sort((a, b) => b.t.cpo - a.t.cpo || b.t.days - a.t.days);
+};
+const svMoney = v => (isFinite(v) ? fmt$(v) : '—');
+function svTable(title, sub, first, groups, extra){
+  return `<div class="panel"><div class="phead"><div><div class="ptit2">${title} <span class="ptit2-sub">— ${sub}</span></div></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${first}</th><th class="r">Days</th><th class="r">CPO a day</th><th class="r">Came</th><th class="r">Bought</th><th class="r">Avg order</th>${extra ? `<th class="r">${extra[0]}</th>` : ''}</tr></thead><tbody>${
+      groups.map(g => `<tr><td class="cat">${escapeHtml(g.name)}</td><td class="r">${fmtN(g.t.days)}</td><td class="r">${svMoney(g.t.day)}</td><td class="r">${fmtPct0(g.t.show)}</td><td class="r">${fmtPct0(g.t.close)}</td><td class="r">${svMoney(g.t.avg)}</td>${extra ? `<td class="r">${extra[1](g)}</td>` : ''}</tr>`).join('')
+    }</tbody></table></div></div>`;
+}
+async function renderService(){
+  const body = document.getElementById('svBody');
+  const data = await loadService();
+  const active = document.querySelector('.tab.active');
+  if (!active || active.dataset.page !== 'service') return;
+  if (data.missing) { body.innerHTML = '<div class="panel"><p class="ml-empty">Service event stats aren’t published yet. They are built every night at 9:30 PM.</p></div>'; return; }
+  if (data.error || !Array.isArray(data.rows) || !data.rows.length) { body.innerHTML = '<div class="panel" role="alert"><p class="ml-empty">Couldn’t load service events. Check your connection, then try again.</p><p><button class="upload-btn" type="button" data-sv-retry>Try again</button></p></div>'; return; }
+  const years = [...new Set(data.rows.map(r => r.year))].sort((a, b) => b - a);
+  if (!years.includes(SV.year)) SV.year = years[0];
+  const rows = data.rows.filter(r => r.year === SV.year), prev = data.rows.filter(r => r.year === SV.year - 1);
+  const t = svSum(rows), p = prev.length ? svSum(prev) : null;
+  document.getElementById('svSub').textContent = 'How many booked, came and bought, from the stats reps file. Updated ' + new Date(data.generatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.';
+  const was = v => (p ? `${SV.year - 1}: ${v}` : 'No year before it');
+  const picker = `<div class="ml-controls"><div><div class="seg" role="group" aria-label="Year">${years.map(y => `<button type="button" data-sv-year="${y}" class="${y === SV.year ? 'active' : ''}" aria-pressed="${y === SV.year}">${y}</button>`).join('')}</div></div></div>`;
+  const kpis = `<div class="kpi-grid ml-kpis">
+    ${mlTile('CPO a day', svMoney(t.day), was(p && svMoney(p.day)))}
+    ${mlTile('Booked who came', fmtPct0(t.show), was(p && fmtPct0(p.show)))}
+    ${mlTile('Came who bought', fmtPct0(t.close), was(p && fmtPct0(p.close)))}
+    ${mlTile('Average order', svMoney(t.avg), was(p && svMoney(p.avg)))}
+  </div>`;
+  const reps = svTable('By rep', `${fmtN(t.days)} days filed, ${svMoney(t.cpo)} in all`, 'Rep', svGroups(rows, r => r.rep));
+  const towns = svTable('By town', 'where it has paid to set up', 'Town', svGroups(rows, r => r.area), ['Work it again', g => { const said = g.list.filter(r => r.again !== null); return said.length ? `${said.filter(r => r.again).length} of ${said.length}` : '—'; }]);
+  const marketing = svTable('By marketing', 'days that used each one; most days use more than one', 'Used', svGroups(rows, r => (r.marketing.length ? r.marketing : ['Not said'])));
+  const list = rows.filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date) || a.rep.localeCompare(b.rep)), shown = SV.all ? list : list.slice(0, 20);
+  const undated = rows.length - list.length;
+  const days = list.length ? `<div class="panel"><div class="phead"><div><div class="ptit2">Every day <span class="ptit2-sub">— newest first</span></div></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th>Rep</th><th>Where</th><th class="r">Booked</th><th class="r">Came</th><th class="r">Orders</th><th class="r">CPO</th></tr></thead><tbody>${
+      shown.map(r => `<tr><td class="cat" style="white-space:nowrap;">${mlDay(r.date)}</td><td>${escapeHtml(r.rep)}</td><td>${escapeHtml(r.area)}${r.venue ? ` <span class="mut">· ${escapeHtml(r.venue)}</span>` : ''}</td><td class="r">${fmtN(r.booked)}</td><td class="r">${fmtN(r.completed)}</td><td class="r">${fmtN(r.orders)}</td><td class="r">${svMoney(r.cpo)}</td></tr>`).join('')
+    }</tbody></table></div>${list.length > shown.length ? `<p><button class="upload-btn" type="button" data-sv-more>Show all ${fmtN(list.length)} days</button></p>` : ''}</div>` : '';
+  const foot = `<p class="ml-empty" style="font-size:13px;">These are the numbers reps typed, so they cover only the days somebody filed.${undated ? ` ${undated} ${undated === 1 ? 'filing' : 'filings'} from ${SV.year} gave no date and ${undated === 1 ? 'is' : 'are'} counted above but not listed.` : ''} “Bought” can pass 100%: a walk-in or a second order counts too.</p>`;
+  body.innerHTML = picker + kpis + reps + towns + marketing + days + foot;
+  fixTableOverflow();
+}
+
 function setActivePage(page){
-  ['empty','overview','month','campaign','event','layers','malls','settings'].forEach(p => {
+  ['empty','overview','month','campaign','event','layers','malls','service','settings'].forEach(p => {
     const el = document.getElementById(p + 'Page');
     if (el) el.classList.toggle('active', p === page);
   });
@@ -3968,6 +4045,16 @@ function setActivePage(page){
     window.scrollTo({top:0});
     return;
   }
+  // So does the Service tab (service.json).
+  if (page === 'service') {
+    if (location.hash !== '#service') {
+      try { history.replaceState(null, '', location.pathname + location.search + '#service'); }
+      catch (e) { console.warn('Could not put the Service link in the address bar:', e); }
+    }
+    renderService();
+    window.scrollTo({top:0});
+    return;
+  }
   // The address bar never names a screen that isn't showing.
   if (linkedPage() && linkedPage() !== page) {
     try { history.replaceState(null, '', location.pathname + location.search); }
@@ -3981,7 +4068,7 @@ function setActivePage(page){
       renderSettings();
     } else {
       document.getElementById('emptyPage').classList.add('active');
-      ['overview','month','campaign','event','layers','malls','settings'].forEach(p => {
+      ['overview','month','campaign','event','layers','malls','service','settings'].forEach(p => {
         document.getElementById(p + 'Page').classList.remove('active');
       });
     }
@@ -5688,8 +5775,8 @@ function lyReadHash(){
   STATE.lyHash = m[1] || null;
   return true;
 }
-// Screens a link can open: #month, #campaign, #event, #malls (The Block's Events page has a button for each), and #layers/<section>.
-const LINKED = ['month', 'campaign', 'event', 'malls'];
+// Screens a link can open: #month, #campaign, #event, #malls, #service (The Block's Events page has a button for each), and #layers/<section>.
+const LINKED = ['month', 'campaign', 'event', 'malls', 'service'];
 const linkedPage = () => LINKED.find(p => location.hash === '#' + p) || null;
 function bootPage(){ return linkedPage() || (lyReadHash() ? 'layers' : 'overview'); }
 function lyApplyHash(){
@@ -6742,6 +6829,15 @@ function init(){
     lySyncExpand();
   });
   window.addEventListener('hashchange', () => { const linked = linkedPage(); if (linked) setActivePage(linked); else if (lyReadHash()) setActivePage('layers'); });
+
+  // Service events: the year
+  document.getElementById('svBody').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.svYear) { SV.year = Number(b.dataset.svYear); SV.all = false; renderService(); }
+    else if (b.hasAttribute('data-sv-more')) { SV.all = true; renderService(); }
+    else if (b.hasAttribute('data-sv-retry')) renderService();
+  });
 
   // Malls: the mall picker, the season and the chart's metric; the chart is drawn to the width it has.
   document.getElementById('mlBody').addEventListener('click', e => {
