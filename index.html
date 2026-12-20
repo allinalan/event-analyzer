@@ -3968,9 +3968,10 @@ function setActivePage(page){
     window.scrollTo({top:0});
     return;
   }
-  if (location.hash === '#malls') {
+  // The address bar never names a screen that isn't showing.
+  if (linkedPage() && linkedPage() !== page) {
     try { history.replaceState(null, '', location.pathname + location.search); }
-    catch (e) { console.warn('Could not clear the Malls link from the address bar:', e); }
+    catch (e) { console.warn('Could not clear the link from the address bar:', e); }
   }
 
   if (STATE.events.length === 0) {
@@ -5687,7 +5688,10 @@ function lyReadHash(){
   STATE.lyHash = m[1] || null;
   return true;
 }
-function bootPage(){ if (location.hash === '#malls') return 'malls'; return lyReadHash() ? 'layers' : 'overview'; }
+// Screens a link can open: #month, #campaign, #event, #malls (The Block's Events page has a button for each), and #layers/<section>.
+const LINKED = ['month', 'campaign', 'event', 'malls'];
+const linkedPage = () => LINKED.find(p => location.hash === '#' + p) || null;
+function bootPage(){ return linkedPage() || (lyReadHash() ? 'layers' : 'overview'); }
 function lyApplyHash(){
   const slug = STATE.lyHash;
   STATE.lyHash = null;
@@ -6737,7 +6741,7 @@ function init(){
     folds.forEach(d => { d.open = open; });
     lySyncExpand();
   });
-  window.addEventListener('hashchange', () => { if (location.hash === '#malls') setActivePage('malls'); else if (lyReadHash()) setActivePage('layers'); });
+  window.addEventListener('hashchange', () => { const linked = linkedPage(); if (linked) setActivePage(linked); else if (lyReadHash()) setActivePage('layers'); });
 
   // Malls: the mall picker, the season and the chart's metric; the chart is drawn to the width it has.
   document.getElementById('mlBody').addEventListener('click', e => {

@@ -27,6 +27,8 @@ at most one short line, then a list with the name left and the number right; nev
   that now sell below a typical show (Barrett-Jackson fell two years running and is still one of the best).
 - "New" means never worked before; a show worked in an earlier season is Returning.
 - Malls live in `malls.json` and their own tab since 2026, never in `data.json`'s events.
+- **A link can open a screen:** `#month`, `#campaign`, `#event`, `#malls`, `#layers/<section>` (Alan, 2026-12-19). The Block's
+  Events page has a button for each until that screen moves in there: never rename one without changing its button.
 - **Malls count in no season's totals** (Alan, 2026-12-19). 2023 to 2025 still have mall rows in `data.json`; `rebuildDerived`
   leaves them out of `STATE.byYear`, which every tab reads, or 2026 is set against seasons that hold something it doesn't.
   The Block's Home (`src/lib/sales/year.ts`) does the same from this file: the two must give the same percent.
