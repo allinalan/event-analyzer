@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23101828'/><rect x='7' y='17' width='4' height='8' rx='1.3' fill='%23E4620D'/><rect x='14' y='12' width='4' height='13' rx='1.3' fill='%23E4620D'/><rect x='21' y='7' width='4' height='18' rx='1.3' fill='%23E4620D'/></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23101828'/><rect x='7' y='17' width='4' height='8' rx='1.3' fill='%23E4620D'/><rect x='14' y='12' width='4' height='13' rx='1.3' fill='%23E4620D'/><rect x='21' y='7' width='4' height='18' rx='1.3' fill='%23E4620D'/></svg>">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <style>
 /* =====================================================================
    RISING SUN EVENT INTELLIGENCE — design system (Apple HIG pass, 2026-10)
@@ -3313,7 +3313,14 @@ function generateInsights(primaryYear, compareYear, scope){
   // Losing money: this season's shows where the reps' 37.5% did not cover the booth.
   const costed = [...s2.values()].filter(g => g.total > 0 && takeHome(g.evs));
   const losing = costed.map(g => ({ g, t: takeHome(g.evs) })).filter(x => x.t.net < 0)
-    .sort((x, z) => (x.t.perShift != null ? x.t.perShift : x.t.net) - (z.t.perShift != null ? z.t.perShift : z.t.net));
+    .sort((x, z) => {
+      // Worst take-home per shift first. Shows with no shift count have only a
+      // season total, so they follow, worst total first.
+      if (x.t.perShift != null && z.t.perShift != null) return x.t.perShift - z.t.perShift;
+      if (x.t.perShift != null) return -1;
+      if (z.t.perShift != null) return 1;
+      return x.t.net - z.t.net;
+    });
   if (losing.length) add('decide', 'negative', `Losing money: ${losing.length} show${losing.length === 1 ? '' : 's'} cost the reps more than they made`,
     `Reps keep ${REP_RATE_TXT} of sales and split the booth cost across the shifts.`,
     sum(losing, x => -x.t.net), { rank: 1, more: Math.max(0, losing.length - TOP),
@@ -4012,7 +4019,7 @@ async function renderService(){
   </div>`;
   const reps = svTable('By rep', `${fmtN(t.days)} days filed, ${svMoney(t.cpo)} in all`, 'Rep', svGroups(rows, r => r.rep));
   const towns = svTable('By town', 'where it has paid to set up', 'Town', svGroups(rows, r => r.area), ['Work it again', g => { const said = g.list.filter(r => r.again !== null); return said.length ? `${said.filter(r => r.again).length} of ${said.length}` : '—'; }]);
-  const marketing = svTable('By marketing', 'days that used each one; most days use more than one', 'Used', svGroups(rows, r => (r.marketing.length ? r.marketing : ['Not said'])));
+  const marketing = svTable('By marketing', 'days that used each one; most days use more than one', 'Used', svGroups(rows, r => (Array.isArray(r.marketing) && r.marketing.length ? r.marketing : ['Not said'])));
   const list = rows.filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date) || a.rep.localeCompare(b.rep)), shown = SV.all ? list : list.slice(0, 20);
   const undated = rows.length - list.length;
   const days = list.length ? `<div class="panel"><div class="phead"><div><div class="ptit2">Every day <span class="ptit2-sub">— newest first</span></div></div></div>
@@ -5434,6 +5441,7 @@ function renderEvent(){
   const sortCls = key => 'sortable' + (STATE.evSort === key ? ' sorted' : '');
   const lockNote = (tab === 'grew' || tab === 'declined');
   const evCost = hasCosts();                // the take-home column waits for costs in data.json
+  const EV_COLS = 10 + (evCost ? 1 : 0);    // keep in step with the thead above
 
   let html = `<thead><tr>
     <th class="${lockNote?'':sortCls('name')}" ${lockNote?'':'data-sort="name"'}>Event${lockNote?'':sortIcon('name')}</th>
@@ -5448,12 +5456,11 @@ function renderEvent(){
   </tr></thead><tbody>`;
   if (rows.length === 0) {
     const why = STATE.evSearch ? `No events match “${escapeHtml(STATE.evSearch)}”${STATE.evCatFilter!=='all' ? ' in ' + escapeHtml(STATE.evCatFilter) : ''}.` : 'No events match these filters.';
-    html += `<tr><td colspan="10" style="text-align:center;padding:34px 20px;color:var(--mut);">
+    html += `<tr><td colspan="${EV_COLS}" style="text-align:center;padding:34px 20px;color:var(--mut);">
       ${why}<br><span style="font-size:12px;color:var(--faded);">Try clearing the search or switching the ranking filter back to All.</span>
     </td></tr>`;
   }
   let rank = 0;
-  const EV_COLS = 10 + (evCost ? 1 : 0);    // keep in step with the thead above
   for (const r of rows) {
     rank++;
     const dCls = deltaClass(r.diff);
