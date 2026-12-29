@@ -2682,7 +2682,10 @@ function loadStorage(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     const obj = JSON.parse(raw);
-    if (!obj.events || !Array.isArray(obj.events)) return false;
+    if (!obj || !Array.isArray(obj.events)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return false;
+    }
     STATE.events = obj.events;
     STATE.editedEventKeys = new Set(obj.editedEventKeys || []);
     STATE.kpiHiddenYears = new Set((obj.kpiHiddenYears || []).map(Number));
@@ -2693,6 +2696,13 @@ function loadStorage(){
     return STATE.events.length > 0;
   } catch (e) {
     console.error('Storage load failed', e);
+    // Drop a value that is not JSON so the next visit is not stuck on it.
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) JSON.parse(raw);
+    } catch (_) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (__) {}
+    }
     return false;
   }
 }
@@ -2733,8 +2743,17 @@ function publishData(){
 async function loadPublishedData(hadLocal){
   if (location.protocol === 'file:') return 'none';        // opened from disk: nothing published to fetch
   try {
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    const localUpdated = localRaw ? (JSON.parse(localRaw).lastUpdated || '') : '';
+    // A broken copy in this browser must not stop the published file from loading.
+    // Try again only reloads, so a throw here left the reader on the error screen.
+    let localUpdated = '';
+    try {
+      const localRaw = localStorage.getItem(STORAGE_KEY);
+      const localObj = localRaw ? JSON.parse(localRaw) : null;
+      localUpdated = (localObj && localObj.lastUpdated) || '';
+    } catch (e) {
+      console.warn('The copy saved in this browser could not be read:', e);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
     const resp = await fetch('./data.json', {cache:'no-store'});
     if (resp.status === 404) return 'none';                 // nothing published yet — fine
     if (!resp.ok) throw new Error(`data.json answered HTTP ${resp.status}`);
