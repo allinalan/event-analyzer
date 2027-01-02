@@ -35,3 +35,17 @@ at most one short line, then a list with the name left and the number right; nev
   leaves them out of `STATE.byYear`, which every tab reads, or 2026 is set against seasons that hold something it doesn't.
   The Block's Home (`src/lib/sales/year.ts`) does the same from this file: the two must give the same percent.
 - Service events are blitzes: compared by volume, never matched by name.
+
+## Tiers on the page (2027-01-01)
+
+- **The Show Shift Board's tier comes first** (Alan, 2027-01-01: set it once, in one place). The job writes it on an event as `boardTier`
+  when somebody picked it there; a plain Traditional is the board's default and is never written. The page never changes a tier by itself:
+  By Event lists the shows where the two differ, with Use / Keep. A hand pick (`editedEventKeys`) is never asked about.
+- **Key against Traditional goes by CPO per day**, not the total (Alan, 2026-12-31). `perDay` / `typicalPerDay`; the same sum as the job's
+  `lib/tier-check.js`.
+- **The show card** (`#showCard`): a show's name or tier tag on By Event opens it. Tap a tier to fix all its seasons or one; every change has
+  Undo. `showRuns` splits a name that runs at two or three times of year (within `MONTH_DRIFT` months is the same show).
+- **Picks live in one browser until published.** `ea_tier_draft_v1` keeps them in their own list, so newer published numbers don't wipe them;
+  they drop off the list once the published file has them. "Copy the list" gives the lines for the job's `tools/rerank.js --set <id>=<tier>`
+  (a "keep" is a `--set` too).
+- Test: `tests/page-show-card.test.js` in `rsd-event-analyzer` (made-up shows, computer and phone).

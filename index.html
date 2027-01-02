@@ -821,6 +821,83 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
 }
 .terr-tag.hand{border-style:dashed;}
 
+/* ---- One show: its tier (tap to fix) and its story (2027-01-01) ---------------------------
+   The name and the tier tag both open the same card, so the numbers sit beside the choice. */
+.ev-name{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;}
+.ev-name:hover{color:var(--ember);}
+.ev-name:focus-visible,.tier-btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px;border-radius:6px;}
+.tier-btn{display:inline-flex;align-items:center;gap:3px;border:0;background:none;padding:6px 4px;margin:-6px -4px;font:inherit;cursor:pointer;color:var(--mut);}
+.tier-btn::after{content:"";width:5px;height:5px;margin:-3px 2px 0 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);}
+.a-day{display:block;margin-top:3px;font-size:12px;line-height:16px;color:var(--mut);font-variant-numeric:tabular-nums;}
+.show-card{
+  width:min(560px, calc(100vw - 32px));max-height:min(86vh, 820px);padding:0;border:0;border-radius:20px;overflow:hidden;
+  background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop);
+}
+.show-card[open]{display:flex;flex-direction:column;animation:cardIn var(--spring-slow) var(--spring);}
+.show-card::backdrop{background:rgba(0,0,0,.36);}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.98);}}
+.sc-head{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 12px;}
+.sc-head > div{flex:1;min-width:0;}
+.sc-title{margin:0;font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.02em;outline:none;}
+.sc-sub{margin-top:3px;font-size:13px;line-height:18px;color:var(--mut);}
+.sc-link{border:0;background:none;padding:4px 0;font:inherit;color:var(--ember);font-weight:600;cursor:pointer;}
+.sc-close{flex:0 0 auto;width:32px;height:32px;border:0;border-radius:50%;background:var(--surface-3);color:var(--ink-2);font-size:16px;line-height:1;cursor:pointer;}
+.sc-body{overflow-y:auto;overscroll-behavior:contain;padding:0 20px calc(20px + env(safe-area-inset-bottom));}
+.sc-lab{margin:14px 0 8px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink);}
+.sc-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.sc-tier{
+  min-height:56px;padding:8px 6px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:15px;line-height:20px;font-weight:600;cursor:pointer;transition:transform var(--press) ease-out;
+}
+.sc-tier:active{transform:scale(.97);}
+.sc-tier small{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--mut);}
+.sc-tier.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink);}
+.sc-tier.on small{color:inherit;opacity:.72;}
+.sc-note{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--mut);}
+.sc-note b{color:var(--ink);font-weight:600;}
+.sc-note.board{color:var(--warn);}
+.sc-note.board b{color:inherit;}
+.sc-which{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.sc-which select{max-width:100%;}
+.sc-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.sc-fact{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);}
+.sc-fact span{display:block;font-size:12px;line-height:16px;color:var(--mut);}
+.sc-fact b{display:block;margin-top:2px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.sc-run{padding:12px 0;border-bottom:1px solid var(--line);}
+.sc-run:last-child{border-bottom:0;padding-bottom:0;}
+.sc-run-top{display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;}
+.sc-run-top b{font-weight:600;font-variant-numeric:tabular-nums;}
+.sc-run-top .mut{font-size:13px;color:var(--mut);}
+.sc-run-top .amt{margin-left:auto;}
+.sc-bar{height:6px;margin:7px 0 6px;border-radius:3px;background:var(--series-track);overflow:hidden;}
+.sc-bar i{display:block;height:100%;border-radius:3px;background:var(--series-bench);}
+.sc-run.now .sc-bar i{background:var(--series-primary);}
+.sc-run-line{font-size:13px;line-height:18px;color:var(--mut);font-variant-numeric:tabular-nums;}
+.sc-run-line span{white-space:nowrap;}
+.tier-note{margin-bottom:12px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px;line-height:20px;}
+.tier-note.draft{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;}
+.tier-note.draft > span{flex:1 1 240px;}
+.tier-note summary{cursor:pointer;font-weight:600;min-height:24px;}
+.tn-row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);}
+.tn-row:first-of-type{margin-top:10px;}
+.tn-row > div{flex:1 1 240px;min-width:0;}
+.tn-row .ev-name{font-weight:600;}
+.tn-row .mut{display:block;font-size:13px;line-height:18px;color:var(--mut);}
+.toast-act{flex:0 0 auto;border:0;background:none;padding:10px 12px;margin:-10px -12px -10px 0;font:inherit;font-weight:600;color:#FF9F5A;cursor:pointer;}
+@media (pointer:coarse){
+  .tier-btn{padding:14px 10px;margin:-14px -10px;}
+  .ev-name{padding:10px 0;margin:-10px 0;}
+  .sc-close{width:44px;height:44px;margin:-6px -6px 0 0;}
+  .tier-note .btn{min-height:44px;}
+  .tier-note summary{padding:12px 0;margin:-12px 0;}
+}
+@media (max-width:640px){
+  .show-card{width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-radius:20px 20px 0 0;}
+  .sc-facts{grid-template-columns:repeat(2,1fr);}
+}
+@media (prefers-reduced-motion:reduce){ .show-card[open]{animation:none;} .sc-tier{transition:none;} }
+@media print{ .show-card,.tier-note{display:none !important;} .tier-btn::after{display:none;} }
+
 /* =====================  CHARTS  ===================== */
 .chart-box{position:relative;}
 .chart-legend{
@@ -1657,6 +1734,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
     </select>
   </div>
   <div style="height:12px;"></div>
+  <div data-tier-notes="asks"></div>
   <div class="panel" style="padding-top:6px;">
     <div class="tbl-wrap"><table class="tbl tbl-pin" id="evTable"></table></div>
   </div>
@@ -1768,6 +1846,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
         <option value="all">All years</option>
       </select>
     </div>
+    <div data-tier-notes="draft"></div>
     <div class="chip-row" id="rerankQuickFilter" style="margin-bottom:12px;"></div>
     <div id="rerankList"></div>
     <p style="font-size:12px;color:var(--mut);margin:14px 0 0;line-height:1.55;">
@@ -1840,6 +1919,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
   </details>
 </div>
 
+<dialog class="show-card" id="showCard" aria-labelledby="scTitle"></dialog>
 <div class="toast" id="toast"></div>
 <div class="chart-tip" id="chartTip" aria-hidden="true"></div>
 
@@ -2648,13 +2728,19 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&am
 
 // One toast at a time. A new one restarts the clock (the old timer used to hide it early);
 // errors stay twice as long and are announced as alerts.
-function showToast(msg, type){
+function showToast(msg, type, act){
   const t = document.getElementById('toast');
   clearTimeout(t._hide);
   t.textContent = msg;
   t.className = 'toast show ' + (type||'');
   t.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  t._hide = setTimeout(() => t.classList.remove('show'), type === 'error' ? 9000 : 4500);
+  if (act) {                                // one way back, e.g. Undo
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-act'; b.textContent = act.label;
+    b.addEventListener('click', () => { t.classList.remove('show'); act.run(); });
+    t.appendChild(b);
+  }
+  t._hide = setTimeout(() => t.classList.remove('show'), act ? 10000 : type === 'error' ? 9000 : 4500);
 }
 
 // ============================================
@@ -2767,6 +2853,7 @@ async function loadPublishedData(hadLocal){
     STATE.schedule = obj.schedule || null;
     STATE.territories = Array.isArray(obj.territories) && obj.territories.length ? obj.territories : null;
     STATE.series = Array.isArray(obj.series) && obj.series.length ? obj.series : null;
+    if (reapplyTierDraft()) saveStorage();
     rebuildDerived();
     updateNavChrome();
     if (hadLocal) {
@@ -2788,6 +2875,7 @@ async function loadPublishedData(hadLocal){
 
 function clearStorage(){
   localStorage.removeItem(STORAGE_KEY);
+  writeTierDraft([]);
   STATE.events = [];
   STATE.editedEventKeys = new Set();
   STATE.kpiHiddenYears = new Set();
@@ -5267,7 +5355,210 @@ function rosterPanelHtml(rst, cols){
   </td></tr>`;
 }
 
+// ============================================
+// ONE SHOW: SALES PER DAY, TIER, STORY (2027-01-01)
+// ============================================
+// Key against Traditional goes by CPO per day, not the total (Alan, 2026-12-31): an 11-day fair at $2,262 a day is
+// Traditional, a 4-day one at $4,352 a day is Key. The same sum as rsd-event-analyzer lib/tier-check.js.
+const TIERS = ['Elite', 'Key', 'Traditional'];
+const evDays = ev => Math.max(1, Math.round((new Date(ev.endDate || ev.startDate) - new Date(ev.startDate)) / 864e5) + 1 || 1);
+function perDay(evs){
+  const total = evs.reduce((a, e) => a + (e.total || 0), 0), days = evs.reduce((a, e) => a + evDays(e), 0);
+  return days && total > 0 ? total / days : null;
+}
+// The middle show of a tier over the two newest seasons; null with too few shows to call anything typical.
+function typicalPerDay(tier){
+  const last = Math.max(...STATE.years);
+  const v = STATE.events.filter(e => e.category === tier && e.total > 0 && e.year >= last - 1).map(e => perDay([e])).sort((a, b) => a - b);
+  if (v.length < 3) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+const findEv = key => STATE.events.find(e => eventKey(e) === key);
+
+// Every season of the show `ev` belongs to, matched by name as By Event does. A name that runs at two or three times
+// of year (Barrett-Jackson in January and October) is a show per time of year; four or more months is one market.
+function showRuns(ev){
+  const key = matchName(ev);
+  const all = STATE.events.filter(e => !didNotRun(e) && !isMall(e) && e.category !== 'Service Event' && matchName(e) === key);
+  const apart = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 12 - d); };
+  const months = new Map();
+  for (const e of all) { if (!months.has(e.year)) months.set(e.year, new Set()); months.get(e.year).add(e.month); }
+  const sets = [...months.values()].map(s => [...s]);
+  const split = !sets.some(s => s.length > 3) && sets.some(s => s.some(a => s.some(b => apart(a, b) > MONTH_DRIFT)));
+  const near = e => !split || apart(e.month, ev.month) <= MONTH_DRIFT;
+  const newest = (a, b) => (a.startDate < b.startDate ? 1 : -1);
+  const others = [];
+  for (const e of all.filter(e => !near(e)).sort(newest)) if (!others.some(o => apart(o.month, e.month) <= MONTH_DRIFT)) others.push(e);
+  return { runs: all.filter(near).sort(newest), others };
+}
+
+// ---- Tier changes made in this browser. They are kept in their own list too, so the page can say what is not
+// published yet, and so numbers published later (the monthly run) don't wipe them out without a word.
+const TIER_DRAFT_KEY = 'ea_tier_draft_v1';
+function readTierDraft(){
+  try { const l = JSON.parse(localStorage.getItem(TIER_DRAFT_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+}
+function writeTierDraft(list){
+  try { if (list.length) localStorage.setItem(TIER_DRAFT_KEY, JSON.stringify(list)); else localStorage.removeItem(TIER_DRAFT_KEY); } catch (e) { /* saveStorage says so */ }
+}
+const sameRun = (d, e) => e.eventRaw === d.raw && e.startDate === d.start;
+// Newer published numbers just replaced STATE: put back the changes that are not in them. Returns how many.
+function reapplyTierDraft(){
+  const left = [];
+  for (const d of readTierDraft()) {
+    const ev = STATE.events.find(e => sameRun(d, e));
+    if (!ev || ev.category !== d.from) continue;            // published already, changed since, or gone
+    if (d.from === d.to && STATE.editedEventKeys.has(eventKey(ev))) continue;      // a "keep" that is published
+    ev.category = d.to; ev.autoAssigned = null;
+    STATE.editedEventKeys.add(eventKey(ev));
+    left.push(d);
+  }
+  writeTierDraft(left);
+  return left.length;
+}
+function redrawInPlace(){
+  const y = window.scrollY;
+  rebuildDerived(); refreshAll(); window.scrollTo(0, y);
+}
+// Set the tier of these events by hand. Choosing the tier a show already has keeps it: it counts as picked, so
+// neither the page nor the monthly run asks about it again.
+function setTier(evs, tier, name){
+  const undo = evs.map(e => ({ raw: e.eventRaw, start: e.startDate, cat: e.category, auto: e.autoAssigned == null ? null : e.autoAssigned, hand: STATE.editedEventKeys.has(eventKey(e)) }));
+  const draftBefore = readTierDraft(), draft = draftBefore.slice();
+  const changed = evs.filter(e => e.category !== tier);
+  for (const e of evs) {
+    const i = draft.findIndex(d => sameRun(d, e));
+    const was = i > -1 ? draft.splice(i, 1)[0] : { from: e.category, auto: e.autoAssigned == null ? null : e.autoAssigned, hand: STATE.editedEventKeys.has(eventKey(e)) };
+    // a tier kept on purpose is a choice to publish too, unless it was already picked by hand
+    if (was.from !== tier || !was.hand) draft.push({ raw: e.eventRaw, start: e.startDate, from: was.from, auto: was.auto, hand: was.hand, to: tier });
+    e.category = tier; e.autoAssigned = null;
+    STATE.editedEventKeys.add(eventKey(e));
+  }
+  writeTierDraft(draft); saveStorage(); redrawInPlace();
+  const back = () => {
+    for (const u of undo) {
+      const e = STATE.events.find(x => sameRun(u, x));
+      if (!e) continue;
+      e.category = u.cat; e.autoAssigned = u.auto;
+      if (!u.hand) STATE.editedEventKeys.delete(eventKey(e));
+    }
+    writeTierDraft(draftBefore); saveStorage(); redrawInPlace();
+    showToast(`${name} is back how it was.`, 'success');
+  };
+  const many = new Set(changed.map(e => e.year)).size;
+  showToast(changed.length ? `${name} is now ${tier}${many > 1 ? ` in ${many} seasons` : ` in ${changed[0].year}`}.` : `${name} stays ${tier}.`, 'success', { label: 'Undo', run: back });
+}
+
+// ---- The notes above By Event (and above Find & re-rank): what isn't published, and where the board differs.
+const boardAsks = () => STATE.events.filter(e => e.boardTier && e.boardTier !== e.category && TIERS.includes(e.category) && !didNotRun(e) && !STATE.editedEventKeys.has(eventKey(e)))
+  .sort((a, b) => (perDay([b]) || 0) - (perDay([a]) || 0));
+const aDay = v => (v == null ? '' : `${fmt$(v)} a day`);
+function renderTierNotes(){
+  const draft = readTierDraft().filter(d => STATE.events.some(e => sameRun(d, e) && e.category === d.to));
+  const asks = boardAsks();
+  const draftHtml = draft.length ? `<div class="tier-note draft"><span><b>${draft.length} tier pick${draft.length === 1 ? '' : 's'} saved in this browser only.</b> Everyone else sees ${draft.length === 1 ? 'it' : 'them'} once published.</span>
+      <button class="btn" type="button" data-tier-copy>Copy the list</button><button class="btn" type="button" data-tier-back>Undo all</button></div>` : '';
+  const asksHtml = asks.length ? `<details class="tier-note"${STATE.boardAsksOpen ? ' open' : ''}><summary>${asks.length} show${asks.length === 1 ? ' has' : 's have'} a different tier on the Show Shift Board</summary>${asks.map(e => {
+      const k = escapeHtml(eventKey(e));
+      return `<div class="tn-row"><div><button class="ev-name" type="button" data-show="${k}">${escapeHtml(e.eventDisplay)}</button><span class="mut">${MONTH_NAMES[e.month]} ${e.year} · ${aDay(perDay([e]))}</span></div>
+        <button class="btn" type="button" data-board="${k}" data-tier="${e.boardTier}">Use ${e.boardTier}</button><button class="btn" type="button" data-board="${k}" data-tier="${e.category}">Keep ${e.category}</button></div>`;
+    }).join('')}</details>` : '';
+  document.querySelectorAll('[data-tier-notes]').forEach(el => { el.innerHTML = draftHtml + (el.dataset.tierNotes === 'asks' ? asksHtml : ''); });
+}
+function copyTierDraft(){
+  const text = readTierDraft().map(d => `${d.raw} (${d.start.slice(0, 10)}): ${d.from === d.to ? `keep ${d.to}` : `${d.from} -> ${d.to}`}`).join('\n');
+  const no = () => showToast('Your browser blocked copying. Use Download data.json on Data & Settings instead.', 'error');
+  if (!navigator.clipboard) return no();
+  navigator.clipboard.writeText('Event Analyzer tier picks to publish:\n' + text).then(() => showToast('Copied. Paste it to Claude to publish.', 'success'), no);
+}
+function undoTierDraft(){
+  for (const d of readTierDraft()) {
+    const e = STATE.events.find(x => sameRun(d, x));
+    if (!e || e.category !== d.to) continue;
+    e.category = d.from; e.autoAssigned = d.auto == null ? null : d.auto;
+    if (!d.hand) STATE.editedEventKeys.delete(eventKey(e));
+  }
+  writeTierDraft([]); saveStorage(); redrawInPlace();
+  showToast('All tier picks undone.', 'success');
+}
+
+// ---- The card
+const SC = { key: null, all: true };
+const runDates = e => {
+  const a = new Date(e.startDate), b = new Date(e.endDate || e.startDate), f = (d, o) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+  if (+a === +b) return f(a, { month: 'short', day: 'numeric' });
+  return `${f(a, { month: 'short', day: 'numeric' })}–${a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : f(b, { month: 'short', day: 'numeric' })}`;
+};
+function openShowCard(key){
+  const ev = findEv(key);
+  if (!ev) return;
+  SC.key = key; SC.all = true;
+  drawShowCard();
+  const dlg = document.getElementById('showCard');
+  if (!dlg.open) { document.getElementById('toast').classList.remove('show'); dlg.showModal(); document.documentElement.classList.add('sheet-open'); }
+  dlg.querySelector('.sc-body').scrollTop = 0;
+  document.getElementById('scTitle').focus({ preventScroll: true });
+}
+function drawShowCard(){
+  const ev = findEv(SC.key), { runs, others } = showRuns(ev);
+  const years = [...new Set(runs.map(e => e.year))], name = undatedName(ev.eventDisplay) || ev.eventDisplay;
+  const season = y => runs.filter(e => e.year === y), sum = (l, k) => l.reduce((a, e) => a + (e[k] || 0), 0);
+  const totals = years.map(y => ({ y, total: sum(season(y), 'total') })), best = totals.reduce((a, b) => (b.total > a.total ? b : a));
+  const mine = season(ev.year), orders = sum(mine, 'orders'), rate = perDay(mine), max = Math.max(1, ...runs.map(e => e.total || 0));
+  const fact = (k, v) => `<div class="sc-fact"><span>${k}</span><b>${v}</b></div>`;
+  const tiers = TIERS.map(t => { const typ = typicalPerDay(t); return `<button class="sc-tier${ev.category === t ? ' on' : ''}" type="button" data-set-tier="${t}" aria-pressed="${ev.category === t}">${t}${typ ? `<small>about ${typ >= 1000 && typ < 10000 ? `$${(typ / 1000).toFixed(1)}K` : fmtCompact$(typ)}/day</small>` : ''}</button>`; }).join('');
+  const handPicked = STATE.editedEventKeys.has(eventKey(ev));
+  const board = ev.boardTier && ev.boardTier !== ev.category ? `<p class="sc-note board"><b>The Show Shift Board says ${ev.boardTier}.</b>${handPicked ? ' You picked this one by hand.' : ` Tap ${ev.category} to keep it.`}</p>` : '';
+  document.getElementById('showCard').innerHTML = `<div class="sc-head"><div><h2 class="sc-title" id="scTitle" tabindex="-1">${escapeHtml(name)}</h2>
+      <div class="sc-sub">${years.length} season${years.length === 1 ? '' : 's'} · ${MONTH_NAMES[ev.month]}${others.map(o => ` · <button class="sc-link" type="button" data-show="${escapeHtml(eventKey(o))}">See ${MONTH_NAMES[o.month]}</button>`).join('')}</div></div>
+      <button class="sc-close" type="button" data-sc-close aria-label="Close">✕</button></div>
+    <div class="sc-body">
+      <div class="sc-lab">Tier in ${ev.year}</div>
+      <div class="sc-tiers">${tiers}</div>
+      ${rate != null ? `<p class="sc-note">This show sold <b>${fmt$(rate)} a day</b> in ${ev.year}.</p>` : ''}${board}
+      <div class="sc-which">${years.length > 1 ? `<div class="seg" role="group" aria-label="Seasons to change"><button type="button" class="${SC.all ? 'active' : ''}" aria-pressed="${SC.all}" data-sc-all="1">${years.length === 2 ? 'Both' : `All ${years.length}`} seasons</button><button type="button" class="${SC.all ? '' : 'active'}" aria-pressed="${!SC.all}" data-sc-all="">Just ${ev.year}</button></div>` : '<span></span>'}
+        <select class="sel-inline" id="scOther" aria-label="Not one of these"><option value="">${TIERS.includes(ev.category) ? 'Not one of these…' : escapeHtml(ev.category)}</option>${CAT_ORDER.filter(c => !TIERS.includes(c) && c !== 'Unknown' && c !== ev.category).map(c => `<option>${escapeHtml(c)}</option>`).join('')}</select></div>
+      <div class="sc-lab" style="margin-top:22px;">The story</div>
+      <div class="sc-facts">${fact('Best season', `${fmtCompact$(best.total)} <span style="display:inline;">in ${best.y}</span>`)}${fact('Average season', fmt$(sum(runs, 'total') / years.length))}${fact(`Orders in ${ev.year}`, fmtN(orders))}${fact(`Average order`, orders ? fmt$(sum(mine, 'total') / orders) : '—')}</div>
+      <div style="margin-top:6px;">${runs.map(e => {
+        const th = takeHome([e]), bits = [`${fmtN(e.orders || 0)} order${e.orders === 1 ? '' : 's'}`, aDay(perDay([e])), e.shifts > 0 ? `${e.shifts} shift${e.shifts === 1 ? '' : 's'}` : '', th && th.perShift != null ? `${fmtDelta$(th.perShift)} take-home a shift` : ''].filter(Boolean);
+        return `<div class="sc-run${e.year === ev.year ? ' now' : ''}"><div class="sc-run-top"><b>${e.year}</b><span class="mut">${runDates(e)}</span>${catTag(e.category)}<b class="amt">${fmt$(e.total || 0)}</b></div>
+          <div class="sc-bar"><i style="width:${Math.max(0, (e.total || 0) / max * 100).toFixed(1)}%"></i></div><div class="sc-run-line">${bits.map(b => `<span>${b}</span>`).join(' · ')}</div></div>`;
+      }).join('')}</div>
+    </div>`;
+}
+function pickTier(tier){
+  const ev = findEv(SC.key), { runs } = showRuns(ev);
+  const keep = tier === ev.category;
+  // All seasons: the ones that hold a tier (or none yet). A season filed as something else, a mall say, is left alone.
+  const evs = runs.filter(e => e.year === ev.year || (SC.all && !keep && (TIERS.includes(e.category) || e.category === 'Unknown')));
+  document.getElementById('showCard').close();
+  setTier(evs, tier, undatedName(ev.eventDisplay) || ev.eventDisplay);
+}
+function wireShowCard(){
+  const dlg = document.getElementById('showCard');
+  dlg.addEventListener('close', () => document.documentElement.classList.remove('sheet-open'));
+  dlg.addEventListener('change', e => { if (e.target.id === 'scOther' && e.target.value) pickTier(e.target.value); });
+  document.addEventListener('click', e => {
+    if (e.target === dlg) return dlg.close();                 // the dimmed page around the card
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.show) openShowCard(d.show);
+    else if (d.setTier) pickTier(d.setTier);
+    else if ('scAll' in d) { SC.all = !!d.scAll; drawShowCard(); dlg.querySelector('[data-sc-all].active').focus({ preventScroll: true }); }
+    else if ('scClose' in d) dlg.close();
+    else if (d.board) { const ev = findEv(d.board); if (ev) setTier([ev], d.tier, undatedName(ev.eventDisplay) || ev.eventDisplay); }
+    else if ('tierCopy' in d) copyTierDraft();
+    else if ('tierBack' in d) undoTierDraft();
+  });
+  // remembered, so answering one show doesn't fold the rest away
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.tier-note')) STATE.boardAsksOpen = e.target.open; }, true);
+}
+
 function renderEvent(){
+  renderTierNotes();
   // First visit to this tab pulls roster.json in, then redraws once so the
   // carets appear. The guard is set synchronously, so this cannot loop.
   if (!ROSTER_LOAD) loadRoster().then(() => renderEvent());
@@ -5485,13 +5776,13 @@ function renderEvent(){
       ? `<span class="ev-caret${rOpen ? ' open' : ''}" role="button" tabindex="0" aria-expanded="${rOpen}" data-rk="${escapeHtml(rk)}" aria-label="${rOpen ? 'Hide' : 'Show'} the reps who worked ${escapeHtml(r.name)}">\u25b8</span>`
       : '<span class="ev-caret-sp"></span>';
     html += `<tr>
-      <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${escapeHtml(r.name)}${
+      <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${r.tev ? `<button class="ev-name" type="button" data-show="${escapeHtml(eventKey(r.tev))}">${escapeHtml(r.name)}</button>` : escapeHtml(r.name)}${
         r.backFrom ? ` <span class="badge bb" title="last ran in ${r.backFrom.year} (${r.backFrom.months.map(x => MONTH_NAMES[x]).join(', ')}); not in ${STATE.evYearA}, so it is back rather than new">back from ${r.backFrom.year}</span>`
         : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'lost' ? 'dropped' : 'added'} date</span>`
         : r.bookedNoSales ? ` <span class="badge by" title="on the ${STATE.evYearB} books as “${escapeHtml(r.bookedNoSales.eventDisplay)}” (${MONTH_NAMES[r.bookedNoSales.month]} ${Number(String(r.bookedNoSales.startDate).slice(8, 10))}) with no sales and no orders yet, so it does not count as worked">on ${STATE.evYearB} books, no sales</span>`
         : r.bookedIn ? ` <span class="badge by" title="on the ${r.bookedIn} books with no sales and no orders, so it never counted as worked">booked ${r.bookedIn}, no sales</span>` : ''
       }</td>
-      <td style="white-space:nowrap;">${catTag(r.cat)}${r.tev ? terrTag(r.tev) : ''}</td>
+      <td style="white-space:nowrap;">${r.tev ? `<button class="tier-btn" type="button" data-show="${escapeHtml(eventKey(r.tev))}" aria-label="${escapeHtml(`${r.cat}. Change the tier of ${r.name}`)}">${catTag(r.cat)}</button>${terrTag(r.tev)}` : catTag(r.cat)}${TIERS.includes(r.cat) ? `<span class="a-day">${aDay(perDay((r.evsB && r.evsB.length ? r.evsB : r.evsA) || []))}</span>` : ''}</td>
       <td style="color:var(--mut);white-space:nowrap;">${
         r.monthA != null && r.monthA !== r.month
           ? `<span style="color:var(--ember);font-weight:600;" title="Event moved months between years">${MONTH_NAMES[r.monthA]}→${MONTH_NAMES[r.month]}</span>`
@@ -6539,6 +6830,7 @@ function renderDidNotRun(){
 }
 
 function renderRerankPanel(){
+  renderTierNotes();
   const listEl = document.getElementById('rerankList');
   const yrSel = document.getElementById('rerankYearFilter');
   const cntEl = document.getElementById('editCount');
@@ -6645,14 +6937,7 @@ function renderRerankPanel(){
       const newCat = e.target.value;
       const ev = STATE.events.find(x => eventKey(x) === targetKey);
       if (!ev) { showToast('Event not found — try refreshing.', 'error'); return; }
-      const oldCat = ev.category;
-      ev.category = newCat;
-      ev.autoAssigned = null;
-      STATE.editedEventKeys.add(targetKey);
-      saveStorage();
-      rebuildDerived();
-      showToast(`${ev.eventDisplay} — ${oldCat} → ${newCat}`, 'success');
-      renderRerankPanel();
+      setTier([ev], newCat, ev.eventDisplay);
     });
   });
   // Territory toggle: a hand-set tag (or a hand-removed one) is frozen for the automation
@@ -6755,6 +7040,7 @@ function init(){
   window.addEventListener('resize', () => { setTopH(); fixTableOverflow(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { setTopH(); fixTableOverflow(); });
 
+  wireShowCard();
   wireChartTips();
   wireThumbs();
   wireScrollEdge(nav);
