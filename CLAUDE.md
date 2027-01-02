@@ -50,6 +50,13 @@ at most one short line, then a list with the name left and the number right; nev
   (a "keep" is a `--set` too).
 - Test: `tests/page-show-card.test.js` in `rsd-event-analyzer` (made-up shows, computer and phone).
 
+## The address (2027-01-02)
+
+**https://analyzer.risingsunevents.net/** (Alan: "let's get a better domain for mine"). The `CNAME` file in this repo is what ties the page to
+it: never delete it. DNS is one CNAME, `analyzer` -> `allinalan.github.io`, at Squarespace (risingsunevents.net). The old
+https://allinalan.github.io/event-analyzer/ forwards here, data files too. A browser's private draft and unsent tier picks belong to the address
+they were made on, so they did not move. Not to be confused with analyzer.allinautomation.com, the free page for other coordinators.
+
 ## On a phone (2027-01-02)
 
 Alan, 2027-01-02: "fix all 3" (numbers hidden on By Event, tiny chart words, newest year cut off). One breakpoint, 640px: `PHONE` in the
