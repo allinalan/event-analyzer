@@ -49,3 +49,13 @@ at most one short line, then a list with the name left and the number right; nev
   they drop off the list once the published file has them. "Copy the list" gives the lines for the job's `tools/rerank.js --set <id>=<tier>`
   (a "keep" is a `--set` too).
 - Test: `tests/page-show-card.test.js` in `rsd-event-analyzer` (made-up shows, computer and phone).
+
+## On a phone (2027-01-02)
+
+Alan, 2027-01-02: "fix all 3" (numbers hidden on By Event, tiny chart words, newest year cut off). One breakpoint, 640px: `PHONE` in the
+script, `max-width:640px` in the styles. A computer's screens did not change.
+- **By Event is cards** (`.ev-cards`): the same table and cells laid out as a grid, so there is one renderer. The labels come from `data-l`. Style
+  rules name direct children only: the rep list inside a card is a table too. The first 25 shows, then "Show all"; searching reads every show.
+- **The monthly chart is drawn at the phone's own width**, so its words are their real size.
+- **The picked season comes first in every season table** (`colYears`), then newest to oldest. Headings and cells must both use it.
+- Test: `tests/page-phone.test.js` in `rsd-event-analyzer`.

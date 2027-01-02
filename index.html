@@ -898,6 +898,51 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
 @media (prefers-reduced-motion:reduce){ .show-card[open]{animation:none;} .sc-tier{transition:none;} }
 @media print{ .show-card,.tier-note{display:none !important;} .tier-btn::after{display:none;} }
 
+/* By Event on a phone (2027-01-02): each row is a card, so both seasons' numbers are on screen with nothing to slide.
+   Same table, same cells; the labels the header gives on a wide screen come from data-l. */
+.ev-more{padding:12px 0 4px;text-align:center;}
+@media screen and (max-width:640px){
+  .tbl.ev-cards, .tbl.ev-cards > tbody{display:block;}
+  .tbl.ev-cards > thead{display:none;}
+  .tbl.ev-cards > tbody > tr{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;column-gap:12px;
+    grid-template-areas:"name name diff" "tier tier pct" "a b home" "oa ob home";
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .tbl.ev-cards > tbody > tr:last-child{border-bottom:0;}
+  .tbl.tbl-pin.ev-cards > tbody > tr:hover > td{background:transparent;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td{display:block;position:static;padding:0;border:0;background:transparent;box-shadow:none;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-name{grid-area:name;font-size:15px;line-height:20px;}
+  .tbl.ev-cards > tbody > tr{position:relative;}
+  .tbl.ev-cards .ev-num, .tbl.ev-cards .ev-caret-sp{display:none;}
+  .tbl.ev-cards .ev-caret, .tbl.ev-cards .ev-caret.open{position:absolute;right:0;bottom:2px;width:auto;height:44px;margin:0;padding:0;transform:none;font-size:0;display:flex;align-items:center;}
+  .tbl.ev-cards .ev-caret::after{content:"Reps \203A";font-size:13px;line-height:18px;font-weight:500;color:var(--mut);}
+  .tbl.ev-cards .ev-caret.open::after{content:"Hide reps";}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-tier{grid-area:tier;margin-top:6px;white-space:normal !important;}
+  .tbl.ev-cards .a-day{display:inline;margin:0 0 0 8px;white-space:nowrap;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-mo, .tbl.tbl-pin.ev-cards > tbody > tr > td.e-dord, .tbl.ev-cards .dbar{display:none;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-diff{grid-area:diff;font-size:15px;line-height:20px;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-pct{grid-area:pct;margin-top:6px;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-a, .tbl.tbl-pin.ev-cards > tbody > tr > td.e-b{text-align:left;margin-top:12px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.02em;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-a{grid-area:a;color:var(--ink-2);}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-b{grid-area:b;color:var(--ink);}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-oa{grid-area:oa;} .tbl.tbl-pin.ev-cards > tbody > tr > td.e-ob{grid-area:ob;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-oa, .tbl.tbl-pin.ev-cards > tbody > tr > td.e-ob{text-align:left;font-size:13px;line-height:18px;color:var(--mut);}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-oa::after, .tbl.tbl-pin.ev-cards > tbody > tr > td.e-ob::after{content:" orders";}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.none::after{content:"";}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td.e-home{grid-area:home;margin-top:12px;font-size:15px;line-height:22px;}
+  .tbl.tbl-pin.ev-cards > tbody > tr > td[data-l]::before{content:attr(data-l);display:block;font-size:12px;line-height:16px;font-weight:400;letter-spacing:0;color:var(--mut);}
+  .tbl.ev-cards > tbody > tr.roster-row, .tbl.ev-cards > tbody > tr.ev-none{display:block;padding:0;}
+  .tbl.tbl-pin.ev-cards > tbody > tr.roster-row > td{padding:0 12px;border-radius:12px;background:var(--surface-2);}
+  .tbl.ev-cards > tbody > tr:has(+ .roster-row){border-bottom:0;}
+  /* the reps inside a card: every column on screen, nothing pinned */
+  .tbl.tbl-pin.ev-cards .rp-tbl th, .tbl.tbl-pin.ev-cards .rp-tbl td{position:static;padding:6px 6px 6px 0;background:transparent;box-shadow:none;}
+  .tbl.tbl-pin.ev-cards .rp-tbl th:last-child, .tbl.tbl-pin.ev-cards .rp-tbl td:last-child{padding-right:0;}
+  .tbl.ev-cards .roster-panel{padding-right:0;}
+  /* the season boxes stack here: a line under each, not beside it */
+  .kpi-row .kpi{border-right:0;}
+}
+
 /* =====================  CHARTS  ===================== */
 .chart-box{position:relative;}
 .chart-legend{
@@ -1737,6 +1782,7 @@ th.sortable.sorted .s-ind{opacity:1;color:var(--ember);}
   <div data-tier-notes="asks"></div>
   <div class="panel" style="padding-top:6px;">
     <div class="tbl-wrap"><table class="tbl tbl-pin" id="evTable"></table></div>
+    <div id="evMore"></div>
   </div>
   <div class="panel" id="evDnrPanel" style="display:none;"></div>
 </div>
@@ -3637,7 +3683,10 @@ function renderMonthlyChart(containerId, legendId, series, fmtFn){
   const el = document.getElementById(containerId);
   const lg = document.getElementById(legendId);
   if (!el) return;
-  const W = 1000, H = 232, padL = 54, padR = 8, padT = 14, padB = 34;
+  // A phone draws it at its own width, so the words are their real size; shrunk from 1000 they were about 4px.
+  const phone = PHONE.matches;
+  const W = phone ? Math.max(280, Math.round(el.clientWidth) || window.innerWidth - 60) : 1000, H = phone ? 260 : 232;
+  const padL = phone ? 42 : 54, padR = phone ? 0 : 8, padT = 14, padB = 34;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const maxVal = Math.max(1, ...series.flatMap(s => s.values));
   const step = niceStep(maxVal);
@@ -3653,7 +3702,7 @@ function renderMonthlyChart(containerId, legendId, series, fmtFn){
   }
   const groupW = plotW / 12;
   const n = series.length;
-  const barW = Math.min(22, (groupW - 12) / Math.max(1, n));
+  const barW = Math.min(22, (groupW - (phone ? 7 : 12)) / Math.max(1, n));
   for (let m = 0; m < 12; m++) {
     const gx = padL + m * groupW;
     const cx = gx + groupW/2;
@@ -4245,6 +4294,11 @@ function renderYearToggleChips(containerId, onChange){
   });
 }
 
+// One breakpoint, the same as the style sheet's. Crossing it redraws the screen (see init).
+const PHONE = window.matchMedia('(max-width:640px)');
+// Phones show about two seasons before a table has to slide, so there the picked season comes first, then newest to
+// oldest. Wider screens keep oldest to newest.
+const colYears = yrs => (PHONE.matches ? [...yrs].sort((a, b) => (b === STATE.primaryYear) - (a === STATE.primaryYear) || b - a) : yrs);
 function visibleYears(){
   return STATE.years.filter(y => y === STATE.primaryYear || !STATE.kpiHiddenYears.has(y));
 }
@@ -4455,6 +4509,7 @@ function renderOvMetricTabs(){
 function buildOvMatrix(scope){
   const metric = STATE.ovMetric || 'cpo';
   const primary = STATE.primaryYear;
+  const cols = colYears(STATE.years), shareLast = PHONE.matches;   // the share bar would push 2026 off a phone
   const others = STATE.years.filter(y => y !== primary);
   const compYr = benchYear();
   const isAvg = metric === 'avg', isCount = metric === 'count';
@@ -4462,7 +4517,7 @@ function buildOvMatrix(scope){
   const deltaFmtFn = metric === 'cpo' ? fmtDelta$ : metric === 'orders' ? fmtDeltaN : isAvg ? fmtDeltaDec$ : fmtDeltaN;
 
   const yearAgg = {};
-  for (const y of STATE.years) yearAgg[y] = aggByCategory(eventsInScope(y, scope));
+  for (const y of cols) yearAgg[y] = aggByCategory(eventsInScope(y, scope));
   const cellVal = (y, cat) => {
     const a = yearAgg[y][cat];
     if (!a) return 0;
@@ -4473,12 +4528,14 @@ function buildOvMatrix(scope){
   };
 
   let html = `<thead><tr><th>Category</th>`;
-  if (metric === 'cpo') html += `<th class="r" style="min-width:110px;">Share ${primary}</th>`;
-  for (const y of STATE.years) html += `<th class="r">${y}${y===primary?'<span class="yr-dot" title="Primary season"></span>':''}</th>`;
+  const shareTh = metric === 'cpo' ? `<th class="r" style="min-width:110px;">Share ${primary}</th>` : '';
+  if (!shareLast) html += shareTh;
+  for (const y of cols) html += `<th class="r">${y}${y===primary?'<span class="yr-dot" title="Primary season"></span>':''}</th>`;
   if (others.length && compYr) {
     html += `<th class="r">Δ vs ${compYr}</th>`;
     if (!isCount) html += `<th class="r">%</th>`;
   }
+  if (shareLast) html += shareTh;
   html += `</tr></thead><tbody>`;
 
   // Which categories have data (per-metric presence rule mirrors the originals)
@@ -4503,14 +4560,12 @@ function buildOvMatrix(scope){
   // Primary-year totals for share bars
   const primTotal = activeCats.reduce((s,c) => s + (metric==='cpo' ? cellVal(primary,c) : 0), 0);
 
-  const totals = {}; for (const y of STATE.years) totals[y] = 0;
+  const totals = {}; for (const y of cols) totals[y] = 0;
   for (const cat of activeCats) {
     html += `<tr><td class="cat">${cat}</td>`;
-    if (metric === 'cpo') {
-      const share = primTotal ? cellVal(primary, cat) / primTotal : 0;
-      html += `<td class="r">${sbarHtml(share)}</td>`;
-    }
-    for (const y of STATE.years) {
+    const shareTd = metric === 'cpo' ? `<td class="r">${sbarHtml(primTotal ? cellVal(primary, cat) / primTotal : 0)}</td>` : '';
+    if (!shareLast) html += shareTd;
+    for (const y of cols) {
       const v = cellVal(y, cat);
       if (!isAvg) totals[y] += v;
       html += `<td class="r">${v ? fmtFn(v) : '<span class="dim">—</span>'}</td>`;
@@ -4525,17 +4580,18 @@ function buildOvMatrix(scope){
         : `<td class="r ${deltaClass(d)}">${dbarHtml(d, maxAbs)} ${deltaArrow(d)} ${isCount ? ((d>=0?'+':'')+d) : deltaFmtFn(d)}</td>`;
       if (!isCount) html += `<td class="r ${deltaClass(pct||0)}">${pct==null?'—':fmtPct(pct)}</td>`;
     }
+    if (shareLast) html += shareTd;
     html += `</tr>`;
   }
 
   // Total row
   html += `<tr class="total"><td>${isAvg ? 'TOTAL AVG' : 'TOTAL'}</td>`;
-  if (metric === 'cpo') html += `<td class="r"></td>`;
+  if (metric === 'cpo' && !shareLast) html += `<td class="r"></td>`;
   const totFor = y => {
     if (isAvg) { const t = totalsFor(eventsInScope(y, scope)); return t.avg; }
     return totals[y];
   };
-  for (const y of STATE.years) {
+  for (const y of cols) {
     const v = totFor(y);
     html += `<td class="r">${isAvg ? (v ? fmt$dec(v) : '—') : fmtFn(v)}</td>`;
   }
@@ -4546,6 +4602,7 @@ function buildOvMatrix(scope){
     html += `<td class="r ${deltaClass(d)}">${deltaArrow(d)} ${isCount ? ((d>=0?'+':'')+d) : deltaFmtFn(d)}</td>`;
     if (!isCount) html += `<td class="r ${deltaClass(pct||0)}">${pct==null?'—':fmtPct(pct)}</td>`;
   }
+  if (metric === 'cpo' && shareLast) html += `<td class="r"></td>`;
   html += `</tr></tbody>`;
   document.getElementById('ovMatrix').innerHTML = html;
 }
@@ -4761,6 +4818,7 @@ function renderMonth(){
 
 function renderMonthDetail(monthIdx){
   const yrs = visibleYears();
+  const cols = colYears(yrs);
   const primary = STATE.primaryYear;
   const others = yrs.filter(y => y !== primary);
   const filtered = STATE.catFilter !== 'all';
@@ -4772,7 +4830,7 @@ function renderMonthDetail(monthIdx){
 
   const primMT = totalsFor(filterByCat((STATE.byYear[primary] || []).filter(e => e.month === monthIdx)));
 
-  for (const y of yrs) {
+  for (const y of cols) {
     const evsRaw = (STATE.byYear[y] || []).filter(e => e.month === monthIdx);
     const evs = filterByCat(evsRaw);
     const t = totalsFor(evs);
@@ -4791,11 +4849,11 @@ function renderMonthDetail(monthIdx){
   if (!filtered) {
     const mCompYr = others[others.length-1];
     html += `<div class="tbl-wrap"><table class="tbl tbl-pin"><thead><tr><th>Category</th>`;
-    for (const y of yrs) html += `<th class="r">${y} CPO${y===primary?'<span class="yr-dot"></span>':''}</th>`;
+    for (const y of cols) html += `<th class="r">${y} CPO${y===primary?'<span class="yr-dot"></span>':''}</th>`;
     if (others.length) html += `<th class="r">Δ vs ${mCompYr}</th><th class="r">%</th>`;
     html += `</tr></thead><tbody>`;
     const yearAgg = {};
-    for (const y of yrs) yearAgg[y] = aggMonthByCategory(STATE.byYear[y]||[], monthIdx);
+    for (const y of cols) yearAgg[y] = aggMonthByCategory(STATE.byYear[y]||[], monthIdx);
 
     // Delta scale for bars
     const cats = CAT_ORDER.filter(cat => yrs.some(y => yearAgg[y][cat] && yearAgg[y][cat].cpo));
@@ -4805,10 +4863,10 @@ function renderMonthDetail(monthIdx){
       if (Math.abs(d) > maxAbs) maxAbs = Math.abs(d);
     }
 
-    let totals = {}; for (const y of yrs) totals[y] = 0;
+    let totals = {}; for (const y of cols) totals[y] = 0;
     for (const cat of cats) {
       html += `<tr><td class="cat">${cat}</td>`;
-      for (const y of yrs) {
+      for (const y of cols) {
         const v = (yearAgg[y][cat]||{}).cpo || 0;
         totals[y] += v;
         html += `<td class="r">${v ? fmt$(v) : '<span class="dim">—</span>'}</td>`;
@@ -4826,7 +4884,7 @@ function renderMonthDetail(monthIdx){
       html += `</tr>`;
     }
     html += `<tr class="total"><td>TOTAL</td>`;
-    for (const y of yrs) html += `<td class="r">${fmt$(totals[y])}</td>`;
+    for (const y of cols) html += `<td class="r">${fmt$(totals[y])}</td>`;
     if (others.length) {
       const adiff = totals[primary]-totals[mCompYr];
       const pct = totals[mCompYr] ? adiff/totals[mCompYr] : null;
@@ -4858,6 +4916,7 @@ function renderMonthDetail(monthIdx){
 
 function buildMonthGrid(tableId, valFn, fmtFn, deltaFmtFn){
   const yrs = visibleYears();
+  const cols = colYears(yrs);
   const primary = STATE.primaryYear;
   const others = yrs.filter(y => y !== primary);
   const compYr = others.length ? others[others.length-1] : null;
@@ -4870,10 +4929,10 @@ function buildMonthGrid(tableId, valFn, fmtFn, deltaFmtFn){
 
   // Values first (also drives the delta-bar scale)
   const cell = {};
-  let totals = {}; for (const y of yrs) totals[y] = 0;
+  let totals = {}; for (const y of cols) totals[y] = 0;
   for (let m = 0; m < 12; m++) {
     cell[m] = {};
-    for (const y of yrs) {
+    for (const y of cols) {
       const evs = filterByCat((STATE.byYear[y]||[]).filter(e => e.month === m));
       const v = evs.reduce((s,e) => s+valFn(e), 0);
       cell[m][y] = v;
@@ -4888,12 +4947,12 @@ function buildMonthGrid(tableId, valFn, fmtFn, deltaFmtFn){
   }
 
   let html = `<thead><tr><th>Month</th>`;
-  for (const y of yrs) html += `<th class="r">${y}${y===primary?'<span class="yr-dot"></span>':''}</th>`;
+  for (const y of cols) html += `<th class="r">${y}${y===primary?'<span class="yr-dot"></span>':''}</th>`;
   if (compYr) html += `<th class="r">Δ vs ${compYr}</th><th class="r">%</th>`;
   html += `</tr></thead><tbody>`;
   for (let m = 0; m < 12; m++) {
     html += `<tr><td class="cat">${MONTH_LONG[m]}</td>`;
-    for (const y of yrs) {
+    for (const y of cols) {
       const v = cell[m][y];
       html += `<td class="r">${v ? fmtFn(v) : '<span class="dim">—</span>'}</td>`;
     }
@@ -4910,7 +4969,7 @@ function buildMonthGrid(tableId, valFn, fmtFn, deltaFmtFn){
     html += `</tr>`;
   }
   html += `<tr class="total"><td>TOTAL</td>`;
-  for (const y of yrs) html += `<td class="r">${fmtFn(totals[y])}</td>`;
+  for (const y of cols) html += `<td class="r">${fmtFn(totals[y])}</td>`;
   if (compYr) {
     if (primPartial) {
       // A partial season vs a full one isn't a fair total — the like-for-like
@@ -5000,6 +5059,7 @@ function renderCampaignDetail(campId){
   const camp = CAMPAIGNS.find(c => c.id === campId);
   if (!camp) return '';
   const yrs = visibleYears();
+  const cols = colYears(yrs);
   const primary = STATE.primaryYear;
   const others = yrs.filter(y => y !== primary);
   const monthSet = new Set(camp.months);
@@ -5024,7 +5084,7 @@ function renderCampaignDetail(campId){
       <strong>${primary} ${camp.name} hasn't started</strong> — it begins in ${MONTH_LONG[camp.months[0]]}. Prior seasons are shown below for reference.
     </div>`;
     html += `<div class="kpi-row">`;
-    for (const y of yrs) {
+    for (const y of cols) {
       if (y === primary) {
         html += `<div class="kpi prim">
           <div class="kpi-lbl">${y} · primary</div>
@@ -5044,7 +5104,7 @@ function renderCampaignDetail(campId){
     html += `</div>`;
     if (!filtered) {
       html += `<div class="tbl-wrap"><table class="tbl tbl-pin"><thead><tr><th>Category</th>`;
-      const refYrs = yrs.filter(y => y !== primary);
+      const refYrs = cols.filter(y => y !== primary);
       for (const y of refYrs) html += `<th class="r">${y} CPO</th>`;
       html += `</tr></thead><tbody>`;
       const yearAgg = {};
@@ -5079,7 +5139,7 @@ function renderCampaignDetail(campId){
   const primCT = totalsFor(filterByCat((STATE.byYear[primary]||[]).filter(e => compareMonths.has(e.month))));
 
   html += `<div class="kpi-row">`;
-  for (const y of yrs) {
+  for (const y of cols) {
     const evsRaw = (STATE.byYear[y]||[]).filter(e => compareMonths.has(e.month));
     const evs = filterByCat(evsRaw);
     const t = totalsFor(evs);
@@ -5113,11 +5173,11 @@ function renderCampaignDetail(campId){
   if (!filtered) {
     const cCompYr = others[others.length-1];
     html += `<div class="tbl-wrap"><table class="tbl tbl-pin"><thead><tr><th>Category</th>`;
-    for (const y of yrs) html += `<th class="r">${y} CPO${y===primary?'<span class="yr-dot"></span>':''}</th>`;
+    for (const y of cols) html += `<th class="r">${y} CPO${y===primary?'<span class="yr-dot"></span>':''}</th>`;
     if (others.length) html += `<th class="r">Δ vs ${cCompYr}</th><th class="r">%</th>`;
     html += `</tr></thead><tbody>`;
     const yearAgg = {};
-    for (const y of yrs) {
+    for (const y of cols) {
       const evs = (STATE.byYear[y]||[]).filter(e => compareMonths.has(e.month));
       yearAgg[y] = aggByCategory(evs);
     }
@@ -5127,10 +5187,10 @@ function renderCampaignDetail(campId){
       const d = ((yearAgg[primary][cat]||{}).cpo||0) - ((yearAgg[cCompYr][cat]||{}).cpo||0);
       if (Math.abs(d) > maxAbs) maxAbs = Math.abs(d);
     }
-    let totals = {}; for (const y of yrs) totals[y] = 0;
+    let totals = {}; for (const y of cols) totals[y] = 0;
     for (const cat of cats) {
       html += `<tr><td class="cat">${cat}</td>`;
-      for (const y of yrs) {
+      for (const y of cols) {
         const v = (yearAgg[y][cat]||{}).cpo || 0;
         totals[y] += v;
         html += `<td class="r">${v ? fmt$(v) : '<span class="dim">—</span>'}</td>`;
@@ -5148,7 +5208,7 @@ function renderCampaignDetail(campId){
       html += `</tr>`;
     }
     html += `<tr class="total"><td>TOTAL</td>`;
-    for (const y of yrs) html += `<td class="r">${fmt$(totals[y])}</td>`;
+    for (const y of cols) html += `<td class="r">${fmt$(totals[y])}</td>`;
     if (others.length) {
       const adiff = totals[primary]-totals[cCompYr];
       const pct = totals[cCompYr] ? adiff/totals[cCompYr] : null;
@@ -5177,6 +5237,7 @@ function renderCampaignDetail(campId){
 
 function buildCampaignGrid(tableId, valFn, fmtFn, deltaFmtFn){
   const yrs = visibleYears();
+  const cols = colYears(yrs);
   const primary = STATE.primaryYear;
   const others = yrs.filter(y => y !== primary);
   const compYr = others.length ? others[others.length-1] : null;
@@ -5187,11 +5248,11 @@ function buildCampaignGrid(tableId, valFn, fmtFn, deltaFmtFn){
   const hasDelta = camp => compYr != null && (!primPartial || camp.months.some(m => primActive.has(m)));
 
   const cell = {};
-  let totals = {}; for (const y of yrs) totals[y] = 0;
+  let totals = {}; for (const y of cols) totals[y] = 0;
   for (const camp of CAMPAIGNS) {
     const monthSet = new Set(camp.months);
     cell[camp.id] = {};
-    for (const y of yrs) {
+    for (const y of cols) {
       const evs = filterByCat((STATE.byYear[y]||[]).filter(e => monthSet.has(e.month)));
       const v = evs.reduce((s,e)=>s+valFn(e), 0);
       cell[camp.id][y] = v;
@@ -5206,12 +5267,12 @@ function buildCampaignGrid(tableId, valFn, fmtFn, deltaFmtFn){
   }
 
   let html = `<thead><tr><th>Campaign</th>`;
-  for (const y of yrs) html += `<th class="r">${y}${y===primary?'<span class="yr-dot"></span>':''}</th>`;
+  for (const y of cols) html += `<th class="r">${y}${y===primary?'<span class="yr-dot"></span>':''}</th>`;
   if (compYr) html += `<th class="r">Δ vs ${compYr}</th><th class="r">%</th>`;
   html += `</tr></thead><tbody>`;
   for (const camp of CAMPAIGNS) {
     html += `<tr><td class="cat">${camp.name} <span style="font-weight:400;color:var(--faded);font-size:12px;">${camp.span}</span></td>`;
-    for (const y of yrs) {
+    for (const y of cols) {
       const v = cell[camp.id][y];
       html += `<td class="r">${v ? fmtFn(v) : '<span class="dim">—</span>'}</td>`;
     }
@@ -5228,7 +5289,7 @@ function buildCampaignGrid(tableId, valFn, fmtFn, deltaFmtFn){
     html += `</tr>`;
   }
   html += `<tr class="total"><td>TOTAL</td>`;
-  for (const y of yrs) html += `<td class="r">${fmtFn(totals[y])}</td>`;
+  for (const y of cols) html += `<td class="r">${fmtFn(totals[y])}</td>`;
   if (compYr) {
     if (primPartial) {
       html += `<td class="r"><span class="dim" title="${primary} is in progress — see Overview for like-for-like">—</span></td><td class="r"><span class="dim">—</span></td>`;
@@ -5550,6 +5611,8 @@ function wireShowCard(){
     else if ('scAll' in d) { SC.all = !!d.scAll; drawShowCard(); dlg.querySelector('[data-sc-all].active').focus({ preventScroll: true }); }
     else if ('scClose' in d) dlg.close();
     else if (d.board) { const ev = findEv(d.board); if (ev) setTier([ev], d.tier, undatedName(ev.eventDisplay) || ev.eventDisplay); }
+    else if ('evAll' in d) { STATE.evAll = true; renderEvent(); }
+    else if ('dnrAll' in d) { STATE.dnrAll = true; renderDidNotRun(); }
     else if ('tierCopy' in d) copyTierDraft();
     else if ('tierBack' in d) undoTierDraft();
   });
@@ -5557,8 +5620,12 @@ function wireShowCard(){
   document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.tier-note')) STATE.boardAsksOpen = e.target.open; }, true);
 }
 
+// A phone shows the first shows of a long list; the rest come with a tap. Searching or filtering starts over.
+const EV_FIRST = 25, DNR_FIRST = 8;
 function renderEvent(){
   renderTierNotes();
+  document.getElementById('evTable').classList.remove('ev-cards');      // Moved later and service events are other tables
+  document.getElementById('evMore').innerHTML = '';
   // First visit to this tab pulls roster.json in, then redraws once so the
   // carets appear. The guard is set synchronously, so this cannot loop.
   if (!ROSTER_LOAD) loadRoster().then(() => renderEvent());
@@ -5758,13 +5825,16 @@ function renderEvent(){
   </tr></thead><tbody>`;
   if (rows.length === 0) {
     const why = STATE.evSearch ? `No events match “${escapeHtml(STATE.evSearch)}”${STATE.evCatFilter!=='all' ? ' in ' + escapeHtml(STATE.evCatFilter) : ''}.` : 'No events match these filters.';
-    html += `<tr><td colspan="10" style="text-align:center;padding:34px 20px;color:var(--mut);">
+    html += `<tr class="ev-none"><td colspan="10" style="text-align:center;padding:34px 20px;color:var(--mut);">
       ${why}<br><span style="font-size:12px;color:var(--faded);">Try clearing the search or switching the ranking filter back to All.</span>
     </td></tr>`;
   }
   let rank = 0;
   const EV_COLS = 10 + (evCost ? 1 : 0);    // keep in step with the thead above
-  for (const r of rows) {
+  const listKey = [tab, STATE.evYearA, STATE.evYearB, STATE.evCampaign, STATE.evCatFilter, STATE.evTerritory, STATE.evSearch, STATE.evSort].join('|');
+  if (STATE.evListKey !== listKey) { STATE.evListKey = listKey; STATE.evAll = false; }
+  const shown = PHONE.matches && !STATE.evAll && rows.length > EV_FIRST + 5 ? rows.slice(0, EV_FIRST) : rows;
+  for (const r of shown) {
     rank++;
     const dCls = deltaClass(r.diff);
     // Only a row whose event actually has a published roster gets a caret; the
@@ -5776,32 +5846,34 @@ function renderEvent(){
       ? `<span class="ev-caret${rOpen ? ' open' : ''}" role="button" tabindex="0" aria-expanded="${rOpen}" data-rk="${escapeHtml(rk)}" aria-label="${rOpen ? 'Hide' : 'Show'} the reps who worked ${escapeHtml(r.name)}">\u25b8</span>`
       : '<span class="ev-caret-sp"></span>';
     html += `<tr>
-      <td class="cat"><span class="ev-lead">${caret}<span style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${r.tev ? `<button class="ev-name" type="button" data-show="${escapeHtml(eventKey(r.tev))}">${escapeHtml(r.name)}</button>` : escapeHtml(r.name)}${
+      <td class="cat e-name"><span class="ev-lead">${caret}<span class="ev-num" style="font-size:12px;color:var(--mut);margin-right:8px;">${String(rank).padStart(2,'0')}</span></span>${r.tev ? `<button class="ev-name" type="button" data-show="${escapeHtml(eventKey(r.tev))}">${escapeHtml(r.name)}</button>` : escapeHtml(r.name)}${
         r.backFrom ? ` <span class="badge bb" title="last ran in ${r.backFrom.year} (${r.backFrom.months.map(x => MONTH_NAMES[x]).join(', ')}); not in ${STATE.evYearA}, so it is back rather than new">back from ${r.backFrom.year}</span>`
         : r.dateOnly ? ` <span class="badge by" title="this show runs in both seasons; it is an extra or missing date, not a new or lost show">${tab === 'lost' ? 'dropped' : 'added'} date</span>`
         : r.bookedNoSales ? ` <span class="badge by" title="on the ${STATE.evYearB} books as “${escapeHtml(r.bookedNoSales.eventDisplay)}” (${MONTH_NAMES[r.bookedNoSales.month]} ${Number(String(r.bookedNoSales.startDate).slice(8, 10))}) with no sales and no orders yet, so it does not count as worked">on ${STATE.evYearB} books, no sales</span>`
         : r.bookedIn ? ` <span class="badge by" title="on the ${r.bookedIn} books with no sales and no orders, so it never counted as worked">booked ${r.bookedIn}, no sales</span>` : ''
       }</td>
-      <td style="white-space:nowrap;">${r.tev ? `<button class="tier-btn" type="button" data-show="${escapeHtml(eventKey(r.tev))}" aria-label="${escapeHtml(`${r.cat}. Change the tier of ${r.name}`)}">${catTag(r.cat)}</button>${terrTag(r.tev)}` : catTag(r.cat)}${TIERS.includes(r.cat) ? `<span class="a-day">${aDay(perDay((r.evsB && r.evsB.length ? r.evsB : r.evsA) || []))}</span>` : ''}</td>
-      <td style="color:var(--mut);white-space:nowrap;">${
+      <td class="e-tier" style="white-space:nowrap;">${r.tev ? `<button class="tier-btn" type="button" data-show="${escapeHtml(eventKey(r.tev))}" aria-label="${escapeHtml(`${r.cat}. Change the tier of ${r.name}`)}">${catTag(r.cat)}</button>${terrTag(r.tev)}` : catTag(r.cat)}${TIERS.includes(r.cat) ? `<span class="a-day">${aDay(perDay((r.evsB && r.evsB.length ? r.evsB : r.evsA) || []))}</span>` : ''}</td>
+      <td class="e-mo" style="color:var(--mut);white-space:nowrap;">${
         r.monthA != null && r.monthA !== r.month
           ? `<span style="color:var(--ember);font-weight:600;" title="Event moved months between years">${MONTH_NAMES[r.monthA]}→${MONTH_NAMES[r.month]}</span>`
           : MONTH_NAMES[r.month]
       }</td>
-      <td class="r">${r.vA ? fmt$(r.vA) : '<span class="dim">—</span>'}</td>
-      <td class="r">${r.vB ? fmt$(r.vB) : '<span class="dim">—</span>'}</td>
-      <td class="r ${dCls}">${dbarHtml(r.diff, maxAbs)} ${deltaArrow(r.diff)} ${fmtDelta$(r.diff)}</td>
-      <td class="r ${dCls}">${r.pct==null?'—':fmtPct(r.pct)}</td>
-      <td class="r">${r.oA ? fmtN(r.oA) : '<span class="dim">—</span>'}</td>
-      <td class="r">${r.oB ? fmtN(r.oB) : '<span class="dim">—</span>'}</td>
-      ${absDeltaCell(r.oB - r.oA, fmtDeltaN, (r.oA||0)===0 && (r.oB||0)===0)}
-      ${evCost ? takeHomeCell(r.evsB) : ''}
+      <td class="r e-a" data-l="${MONTH_NAMES[r.monthA != null ? r.monthA : r.month]} ${STATE.evYearA}">${r.vA ? fmt$(r.vA) : '<span class="dim">—</span>'}</td>
+      <td class="r e-b" data-l="${MONTH_NAMES[r.month]} ${STATE.evYearB}">${r.vB ? fmt$(r.vB) : '<span class="dim">—</span>'}</td>
+      <td class="r e-diff ${dCls}">${dbarHtml(r.diff, maxAbs)} ${deltaArrow(r.diff)} ${fmtDelta$(r.diff)}</td>
+      <td class="r e-pct ${dCls}">${r.pct==null?'—':fmtPct(r.pct)}</td>
+      <td class="r e-oa${r.oA ? '' : ' none'}">${r.oA ? fmtN(r.oA) : '<span class="dim">—</span>'}</td>
+      <td class="r e-ob${r.oB ? '' : ' none'}">${r.oB ? fmtN(r.oB) : '<span class="dim">—</span>'}</td>
+      ${absDeltaCell(r.oB - r.oA, fmtDeltaN, (r.oA||0)===0 && (r.oB||0)===0).replace('class="r', 'class="r e-dord')}
+      ${evCost ? takeHomeCell(r.evsB).replace('<td class="r', '<td data-l="Take-home / shift" class="r e-home') : ''}
     </tr>`;
     if (rOpen) html += rosterPanelHtml(rst, EV_COLS);
   }
   html += `</tbody>`;
   const tblEl = document.getElementById('evTable');
+  tblEl.classList.add('ev-cards');
   tblEl.innerHTML = html;
+  if (shown.length < rows.length) document.getElementById('evMore').innerHTML = `<div class="ev-more"><button class="btn" type="button" data-ev-all>Show all ${fmtN(rows.length)} shows</button></div>`;
   // Roster carets: click or Enter/Space toggles the panel. Expansion lives in
   // STATE keyed on eventRaw, so sorting or filtering the table does not collapse it.
   tblEl.querySelectorAll('.ev-caret').forEach(el => {
@@ -6825,8 +6897,10 @@ function renderDidNotRun(){
   const list = STATE.events.filter(e => didNotRun(e) && yrs.includes(e.year)).sort((a, b) => (b.year - a.year) || (a.month - b.month));
   if (!list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = '';
+  const shown = PHONE.matches && !STATE.dnrAll && list.length > DNR_FIRST + 3 ? list.slice(0, DNR_FIRST) : list;
   el.innerHTML = `<div class="phead"><div><div class="ptit2">Did not run <span class="ptit2-sub">— ${list.length} event${list.length === 1 ? '' : 's'} with no sales and no orders in ${yrs.join(' / ')}</span></div></div></div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Event</th><th>Year</th><th>Month</th><th>Ranking</th></tr></thead><tbody>${list.map(e => `<tr><td>${escapeHtml(e.eventDisplay)}</td><td>${e.year}</td><td style="color:var(--mut);">${MONTH_NAMES[e.month]}</td><td style="white-space:nowrap;">${lyCatTag(e.category)}${terrTag(e)}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Event</th><th>Year</th><th>Month</th><th>Ranking</th></tr></thead><tbody>${shown.map(e => `<tr><td>${escapeHtml(e.eventDisplay)}</td><td>${e.year}</td><td style="color:var(--mut);">${MONTH_NAMES[e.month]}</td><td style="white-space:nowrap;">${lyCatTag(e.category)}${terrTag(e)}</td></tr>`).join('')}</tbody></table></div>${
+      shown.length < list.length ? `<div class="ev-more"><button class="btn" type="button" data-dnr-all>Show all ${fmtN(list.length)}</button></div>` : ''}`;
 }
 
 function renderRerankPanel(){
@@ -7041,6 +7115,8 @@ function init(){
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { setTopH(); fixTableOverflow(); });
 
   wireShowCard();
+  // a phone turned sideways (or a window pulled narrow) gets the other layout without a reload
+  PHONE.addEventListener('change', () => { if (STATE.events.length) redrawInPlace(); });
   wireChartTips();
   wireThumbs();
   wireScrollEdge(nav);
